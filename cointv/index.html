@@ -227,7 +227,7 @@ video{border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix8-top</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix9-archive</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -248,8 +248,8 @@ unlocked=readSession();if(unlocked)saveSession();
 var GRADS=[['#06b6d4','#7c3aed'],['#f59e0b','#ef4444'],['#ec4899','#7c3aed'],['#22c55e','#0ea5e9'],['#f97316','#db2777'],['#6366f1','#06b6d4'],['#eab308','#16a34a'],['#dc2626','#7c2d12']];
 function grad(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var g=GRADS[h%GRADS.length];return 'linear-gradient(135deg,'+g[0]+','+g[1]+')';}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
-function xhr(m,u,b,cb){var x=new XMLHttpRequest();x.open(m,u,true);if(b)x.setRequestHeader('Content-Type','application/json');
- var done=false;function fin(st,t){if(!done){done=true;cb(st,t);}}try{x.timeout=12000;}catch(e){}x.onreadystatechange=function(){if(x.readyState===4)fin(x.status,x.responseText);};x.onerror=function(){fin(0,'');};x.ontimeout=function(){fin(0,'');};x.send(b||null);}
+function xhr(m,u,b,cb,tmo){var x=new XMLHttpRequest();x.open(m,u,true);if(b)x.setRequestHeader('Content-Type','application/json');
+ var done=false;function fin(st,t){if(!done){done=true;cb(st,t);}}try{x.timeout=tmo||12000;}catch(e){}x.onreadystatechange=function(){if(x.readyState===4)fin(x.status,x.responseText);};x.onerror=function(){fin(0,'');};x.ontimeout=function(){fin(0,'');};x.send(b||null);}
 function classify(c){var u=(c.url||'').toLowerCase(),n=(c.name||'').toLowerCase();
  if(/\/series\/|\/serie\/|s\d{1,2}e\d{1,3}/.test(u)||/\bs\d{1,2}e\d{1,3}\b/.test(n))return 'series';
  if(/\/movie\/|\/movies\/|\/vod\/|\.(mp4|mkv|avi|mov|webm)(\?|$)/.test(u))return 'filmes';
@@ -429,24 +429,40 @@ function activate(){
    xhr('GET',pl,null,function(s2,t2){if(s2>=200&&s2<300)items=separate(parse(t2));
     $('st').textContent='✅ Liberado'+(d.expiresAt?' até '+new Date(d.expiresAt).toLocaleDateString('pt-BR'):'');go('home');});}
   else $('st').textContent=d.error||d.message||'Código inválido, expirado ou revogado.';});}
-function play(u,name){
- if(u.indexOf('archive:')===0){$('st').textContent='Carregando do Archive.org...';
-  xhr('GET','https://archive.org/metadata/'+u.slice(8),null,function(st,t){
-   try{var d=JSON.parse(t),f=(d.files||[]).filter(function(x){return /\.mp4$/i.test(x.name);});
-    f.sort(function(a,b){return (+a.size||0)-(+b.size||0);});
-    var pick=f.filter(function(x){return /512kb/i.test(x.name);})[0]||f[0];
-    if(pick){play('https://archive.org/download/'+u.slice(8)+'/'+encodeURIComponent(pick.name),name);return;}
-   }catch(e){}
-   $('st').textContent='Não achei vídeo tocável desse item no Archive.org.';});
-  return;}
- $('st').textContent='▶ '+name;var v=$('v');v.style.display='block';
+function archiveCandidates(d,id){
+ var files=(d.files||[]).filter(function(x){return /\.(mp4|m4v|webm|ogv)$/i.test(x.name||'');});
+ function score(x){var n=(x.name||'').toLowerCase(),f=(x.format||'').toLowerCase(),sc=50;
+  /* fix9: 512Kb MPEG4 (codec antigo) nao toca no Safari/iPad; h.264 primeiro */
+  if(/h\.?264/.test(f))sc=0;else if(/\.ia\.mp4$/.test(n))sc=5;
+  else if(/\.webm$/.test(n))sc=20;else if(/\.ogv$/.test(n))sc=30;
+  else if(/512kb/.test(n)||/512kb/.test(f))sc=60;
+  if(/trailer|sample|preview|_edit|hires/.test(n))sc+=40;
+  if((+x.size||0)>0&&(+x.size)<800000)sc+=25;
+  return sc;}
+ files.sort(function(a,b){var d=score(a)-score(b);return d||((+a.size||0)-(+b.size||0));});
+ var base=(d.server&&d.dir)?('https://'+d.server+d.dir+'/'):('https://archive.org/download/'+id+'/');
+ return files.map(function(x){return base+x.name.split('/').map(encodeURIComponent).join('/');});}
+function playDirect(u,name,fallbacks){
+ $('st').textContent='▶ '+name;var v=$('v');v.style.display='block';v.controls=true;
  if(hls){hls.destroy();hls=null;}
+ function tryPlay(){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){$('st').textContent='Toque no ▶ do vídeo para assistir: '+name;});}catch(e){}}
  if(u.indexOf('.m3u8')>-1&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);
-  hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});
-  hls.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal){if(hls){hls.destroy();hls=null;}v.src=u;v.play();$('st').textContent='Tentando outro modo de reprodução: '+name;}});}
- else{v.src=u;v.play();}
- v.onerror=function(){$('st').textContent='Esse canal não respondeu agora. Tente outro da lista.';};
- window.scrollTo(0,0);}
+  hls.on(Hls.Events.MANIFEST_PARSED,function(){tryPlay();});
+  hls.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal){if(hls){hls.destroy();hls=null;}v.src=u;tryPlay();$('st').textContent='Tentando outro modo de reprodução: '+name;}});}
+ else{v.removeAttribute('src');v.load();v.src=u;tryPlay();}
+ v.onerror=function(){
+  if(fallbacks&&fallbacks.length){$('st').textContent='Esse arquivo não tocou, tentando outro do Archive.org...';playDirect(fallbacks[0],name,fallbacks.slice(1));return;}
+  $('st').textContent='Esse vídeo não respondeu agora. Tente outro da lista.';};
+ try{v.scrollIntoView({block:'start'});}catch(e){window.scrollTo(0,0);}}
+function play(u,name){
+ if(u.indexOf('archive:')===0){var id=u.slice(8);$('st').textContent='Carregando do Archive.org...';
+  xhr('GET','https://archive.org/metadata/'+encodeURIComponent(id),null,function(st,t){
+   try{var d=JSON.parse(t),cands=archiveCandidates(d,id);
+    if(cands.length){playDirect(cands[0],name,cands.slice(1));return;}
+   }catch(e){}
+   $('st').textContent='Não achei vídeo tocável desse item no Archive.org.';},30000);
+  return;}
+ playDirect(u,name,null);}
 function go(v){view=v;cat='';var n=document.querySelectorAll('.nav'),i;
  for(i=0;i<n.length;i++)n[i].className='nav'+(n[i].getAttribute('data-v')==='login'?' loginbtn':'')+(n[i].getAttribute('data-v')===v?' on':'');
  render();}
@@ -458,6 +474,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix8-top';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix9-archive';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
