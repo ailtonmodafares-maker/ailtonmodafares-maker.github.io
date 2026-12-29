@@ -1,6 +1,5 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoinTV</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23f5c518%27 stroke=%27%23ffdf6b%27 stroke-width=%276%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2758%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%237c4a03%27%3EC%3C/text%3E%3C/svg%3E">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js">document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
-</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#141414;color:#fff;overflow-x:hidden}
 a{color:inherit}button{cursor:pointer;font-family:inherit}
@@ -85,6 +84,7 @@ video{width:calc(100% - 8vw);max-height:62vh;background:#000;margin:86px 4vw 0;d
 .rowbtn:focus-visible{opacity:1;outline:2px solid #f5c518}
 h3.sec{letter-spacing:-.2px}
 @media(max-width:760px){.card{flex-basis:72vw;max-width:280px}.card.poster{flex-basis:42vw;max-width:170px}.cover{height:auto}.poster .cover{height:auto}.rowbtn{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+.ver{font-size:11px;color:#f5c518;font-weight:800;text-align:center;padding:8px 2px;white-space:normal;line-height:1.25}.name{color:#fff!important}
 </style></head><body>
 <nav class="side">
  <div class="logo"><div class="coin" aria-label="Moeda de ouro CoinTV">C</div><span>Coin<i>TV</i></span></div>
@@ -98,6 +98,7 @@ h3.sec{letter-spacing:-.2px}
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
+ <div class="ver" id="ver">CoinTV v29.12-fix1</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -119,7 +120,7 @@ var GRADS=[['#06b6d4','#7c3aed'],['#f59e0b','#ef4444'],['#ec4899','#7c3aed'],['#
 function grad(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var g=GRADS[h%GRADS.length];return 'linear-gradient(135deg,'+g[0]+','+g[1]+')';}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function xhr(m,u,b,cb){var x=new XMLHttpRequest();x.open(m,u,true);if(b)x.setRequestHeader('Content-Type','application/json');
- x.onreadystatechange=function(){if(x.readyState===4)cb(x.status,x.responseText);};x.onerror=function(){cb(0,'');};x.send(b||null);}
+ var done=false;function fin(st,t){if(!done){done=true;cb(st,t);}}try{x.timeout=12000;}catch(e){}x.onreadystatechange=function(){if(x.readyState===4)fin(x.status,x.responseText);};x.onerror=function(){fin(0,'');};x.ontimeout=function(){fin(0,'');};x.send(b||null);}
 function classify(c){var u=(c.url||'').toLowerCase(),n=(c.name||'').toLowerCase();
  if(/\/series\/|\/serie\/|s\d{1,2}e\d{1,3}/.test(u)||/\bs\d{1,2}e\d{1,3}\b/.test(n))return 'series';
  if(/\/movie\/|\/movies\/|\/vod\/|\.(mp4|mkv|avi|mov|webm)(\?|$)/.test(u))return 'filmes';
@@ -163,7 +164,7 @@ function card(c,poster){
 function chips(list){
  var cats=[],i;for(i=0;i<list.length;i++)if(cats.indexOf(list[i].group)<0)cats.push(list[i].group);
  cats.sort(function(a,b){var ga=GENRES.map(function(x){return x[0];}),ia=ga.indexOf(a),ib=ga.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});var h='<div class="chips"><button class="chip'+(!cat?' on':'')+'" data-c="">Todas</button>';
- for(i=0;i<cats.length;i++)var n=list.filter(function(c){return c.group===cats[i];}).length;h+='<button class="chip'+(cats[i]===cat?' on':'')+'" data-c="'+esc(cats[i])+'">'+genreIcon(cats[i])+' '+esc(cats[i])+' ('+n+')</button>';
+ for(i=0;i<cats.length&&i<60;i++){var n=list.filter(function(c){return c.group===cats[i];}).length;h+='<button class="chip'+(cats[i]===cat?' on':'')+'" data-c="'+esc(cats[i])+'">'+genreIcon(cats[i])+' '+esc(cats[i])+' ('+n+')</button>';}
  return h+'</div>';}
 function filt(list){var q=$('q').value.toLowerCase();
  return list.filter(function(c){return (!cat||c.group===cat)&&(!q||(c.name+' '+c.group).toLowerCase().indexOf(q)>-1);});}
@@ -171,7 +172,7 @@ function gridHtml(list,poster){return list.length?'<div class="grid">'+list.map(
 function rowHtml(title,sub,list,poster){if(!list.length)return '<div class="rowsec"><div class="rowhead"><h3 class="sec">'+title+'</h3><p class="sub">'+sub+'</p></div><p class="sub">Nada aqui ainda.</p></div>';
  return '<div class="rowsec"><div class="rowhead"><h3 class="sec">'+title+'</h3><p class="sub">'+sub+'</p></div><div class="rowwrap"><button class="rowbtn prev">‹</button><div class="row">'+list.map(function(c){return card(c,poster);}).join('')+'</div><button class="rowbtn next">›</button></div></div>';}
 function rowsByCat(list,poster,limit){var cats=[],i;for(i=0;i<list.length;i++)if(cats.indexOf(list[i].group)<0)cats.push(list[i].group);
- return cats.slice(0,40).map(function(c){var l=list.filter(function(x){return x.group===c;});return rowHtml(esc(c),l.length+' títulos',l.slice(0,limit||30),poster);}).join('');}
+ return cats.slice(0,10).map(function(c){var l=list.filter(function(x){return x.group===c;});return rowHtml(esc(c),l.length+' títulos',l.slice(0,limit||20),poster);}).join('');}
 function heroItems(){var l=byGrade('canais').filter(function(c){return c.logo;}).slice(0,6);
  return l;}
 function heroHtml(){var hs=heroItems();if(!hs.length)return '<div class="hero"><div class="hc"><span class="tag">CoinTV</span><h2>Canais, filmes e séries</h2><p>Entre com seu código para carregar.</p></div></div>';var c=hs[heroIdx%hs.length];
@@ -189,19 +190,19 @@ function render(){
  if(view==='home'){
   var qv=$('q').value;
   h=heroHtml()+'<div class="rows">'
-  +rowHtml('📺 Canais TV ao vivo',byGrade('canais').length+' canais',filt(byGrade('canais')).slice(0,40),false)
-  +(qv?'':rowsByCat(byGrade('canais'),false,30)+rowsByCat(byGrade('filmes'),true,30)+rowsByCat(byGrade('series'),true,30))
-  +rowHtml('🎬 Filmes',byGrade('filmes').length+' filmes',filt(byGrade('filmes')).slice(0,40),true)
-  +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,40),true)
-  +rowHtml('🎨 Desenhos',byGrade('desenhos').length+' desenhos',filt(byGrade('desenhos')).slice(0,40),true)
-  +rowHtml('📼 Conteúdo Antigo',antigoItems().length+' itens do Archive.org',filt(antigoItems()).slice(0,40),true)
+  +rowHtml('📺 Canais TV ao vivo',byGrade('canais').length+' canais',filt(byGrade('canais')).slice(0,24),false)
+  +(qv?'':rowsByCat(byGrade('canais'),false,16))
+  +rowHtml('🎬 Filmes',byGrade('filmes').length+' filmes',filt(byGrade('filmes')).slice(0,24),true)
+  +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,24),true)
+  +rowHtml('🎨 Desenhos',byGrade('desenhos').length+' desenhos',filt(byGrade('desenhos')).slice(0,24),true)
+  +rowHtml('📼 Conteúdo Antigo',antigoItems().length+' itens do Archive.org',filt(antigoItems()).slice(0,24),true)
   +(byGrade('fav').length?rowHtml('★ Minha lista',byGrade('fav').length+' favoritos',byGrade('fav'),false):'')
   +'</div>';
  }else if(view==='canais'||view==='filmes'||view==='series'||view==='desenhos'||view==='antigo'||view==='fav'){
   var g=view,list=g==='antigo'?antigoItems():byGrade(g);
   h='<div class="page"><h3 class="sec">'+titles[g]+'</h3><p class="sub">'+list.length+' itens • toque numa capa para assistir</p></div>'+chips(list);
-  if(!cat&&!$('q').value){h+='<div class="rows" style="margin-top:0">'+rowHtml('Em alta em '+titles[g],list.length+' títulos',list.slice(0,40),g!=='canais')+rowsByCat(list,g!=='canais',40)+'</div>';}
-  else h+=gridHtml(filt(list).slice(0,300),g!=='canais');
+  if(!cat&&!$('q').value){h+='<div class="rows" style="margin-top:0">'+rowHtml('Em alta em '+titles[g],list.length+' títulos',list.slice(0,24),g!=='canais')+rowsByCat(list,g!=='canais',20)+'</div>';}
+  else h+=gridHtml(filt(list).slice(0,160),g!=='canais');
  }else if(view==='settings'){
   h='<div class="panel"><h3 class="sec">⚙️ Settings</h3><p class="sub">Servidores e playlist M3U própria (autorizada).</p>'
   +'<input id="m3u" placeholder="URL da sua playlist M3U" style="letter-spacing:0;text-align:left;font-size:15px">'
@@ -234,7 +235,7 @@ function bind(){
    if(c.url&&unlocked)play(c.url,c.name);else{$('st').textContent='🔒 Entre pelo Login com o código do painel para assistir.';go('login');}};
   var d=document.querySelectorAll('.dots button');
   for(i=0;i<d.length;i++)(function(b){b.onclick=function(){heroIdx=+b.getAttribute('data-h');render();};})(d[i]);
-  clearInterval(heroTimer);heroTimer=setInterval(function(){if(view==='home'){heroIdx++;render();}},5500);}
+  clearInterval(heroTimer);heroTimer=setInterval(function(){if(view==='home'&&!document.hidden&&window.pageYOffset<300&&!$('q').value){heroIdx++;render();}},12000);}
  if($('activate')){$('code').oninput=function(){var d=this.value.replace(/\D/g,'').slice(0,16);
    this.value=d.replace(/(\d{4})(?=\d)/g,'$1 ');};
   $('activate').onclick=activate;}
@@ -257,17 +258,20 @@ function separate(list){var out=[],seen={};
   seen[c.url]=1;out.push(c);});
  return out;}
 function loadArchive(out,done){
- var qs=[['feature_films','filmes','Filmes'],['animationandcartoons','desenhos','Desenhos'],['classic_tv','series','Séries e TV'],['prelinger','reportagens','Reportagens']],left=0;
+ var qs=[['feature_films','filmes','Filmes'],['animationandcartoons','desenhos','Desenhos'],['classic_tv','series','Séries e TV'],['prelinger','antigo','Reportagens']],left=0;
  qs.forEach(function(q){[1930,1940,1950,1960,1980,1990,2000].forEach(function(dec){left++;
   var u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:'+q[0]+' AND licenseurl:(*publicdomain*) AND year:['+dec+' TO '+(dec+9)+']')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=8&sort[]=downloads+desc&output=json';
   xhr('GET',u,null,function(st,t){try{var d=JSON.parse(t).response.docs;
-   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Conteúdo Antigo · '+q[2]+' · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});
+   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Conteúdo Antigo · '+q[2]+' · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});if(window.__ctvUpd)window.__ctvUpd(out);
   }catch(e){} if(--left===0)done();});});});
  if(!left)done();}
-function loadPublic(done){var left=PUB.length,out=[];
+function loadPublic(done){var left=PUB.length,out=items.slice(),finished=false;
+ function upd(){items=separate(out);render();}window.__ctvUpd=function(o){items=separate(o);if(view==='home'||view==='filmes'||view==='series'||view==='desenhos'||view==='antigo')render();};
  PUB.forEach(function(src){xhr('GET',src[0],null,function(s,t){
-  if(s>=200&&s<300){parse(t,src[1],src[2]).forEach(function(c){out.push(c);});}
-  if(--left===0){loadArchive(out,function(){items=separate(out);render();if(done)done(items.length);});}});});}
+  if(s>=200&&s<300){parse(t,src[1],src[2]).forEach(function(c){out.push(c);});upd();}
+  if(--left===0&&!finished){finished=true;upd();if(done)done(items.length);
+   loadArchive(out,function(){upd();});}});});
+ setTimeout(function(){if(!finished){finished=true;upd();if(done)done(items.length);loadArchive(out,function(){upd();});}},15000);}
 function unlock(){unlocked=true;saveSession();
  loadPublic(function(n){$('st').textContent='✅ Liberado! '+n+' itens públicos carregados.';go('home');});}
 function activate(){
@@ -312,7 +316,7 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
  if(el&&el.className&&String(el.className).indexOf('card')>-1&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click();}});
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
-render();
-loadPublic();
+items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix1';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
