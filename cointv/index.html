@@ -441,7 +441,7 @@ video{border:1px solid var(--u-line)!important;box-shadow:0 24px 54px rgba(0,0,0
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix18-login-celular</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix19-pluto</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="pluto">Pluto TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -468,6 +468,17 @@ function classify(c){var u=(c.url||'').toLowerCase(),n=(c.name||'').toLowerCase(
  if(/\/series\/|\/serie\/|s\d{1,2}e\d{1,3}/.test(u)||/\bs\d{1,2}e\d{1,3}\b/.test(n))return 'series';
  if(/\/movie\/|\/movies\/|\/vod\/|\.(mp4|mkv|avi|mov|webm)(\?|$)/.test(u))return 'filmes';
  return 'canais';}
+
+/* fix19: Pluto - jmp2.uk trava (redirect lento) e links http sao bloqueados na pagina https;
+   reescreve todo canal Pluto para a fonte direta stitcher.pluto.tv (testada: master+variante 200) */
+function plutoDirect(u){u=String(u||'');
+ var m=u.match(/jmp2\.uk\/plu-([0-9a-f]{24})/i)||u.match(/pluto\.tv\/[^?]*\/channel\/([0-9a-f]{24})\//i);
+ if(m)return 'https://stitcher.pluto.tv/stitch/hls/channel/'+m[1]+'/master.m3u8?advertisingId=&appName=web&appVersion=unknown&deviceDNT=0&deviceId=channel&deviceMake=web&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=channel&terminate=false';
+ if(/^http:\/\//i.test(u)&&/pluto\.tv/i.test(u))return u.replace(/^http:\/\//i,'https://');
+ return u;}
+var brokenUrls=[];try{brokenUrls=JSON.parse(localStorage.getItem('cointv_broken')||'[]');}catch(e){}
+function markBroken(u){if(u&&brokenUrls.indexOf(u)<0){brokenUrls.push(u);try{localStorage.setItem('cointv_broken',JSON.stringify(brokenUrls.slice(-300)));}catch(e){}}
+ items=items.filter(function(c){return c.url!==u;});}
 var GENRES=[['Terror','👻',/horror|terror|scary|ghost|zombie|vampire|halloween|thriller|suspense|crime|mystery|mistério|detetive|policial/],['Bang Bang','🤠',/western|bang|faroeste|cowboy|west|sertanejo/],['Ação','💥',/action|ação|adrenalina|fight|luta|war|guerra|military|veloz|race|corrida/],['Aventura','🗺️',/adventure|aventura|jungle|selva|quest|expedition|viagem|travel/],['Comédia','😂',/comedy|comédia|comedia|funny|humor|sitcom|stand/],['Desenho','🎨',/animation|animação|desenho|cartoon|anime|kids|infantil|family|família|children/],['Romance','❤️',/romance|love|amor|novela/],['Drama','🎭',/drama|classic|clássico|classico/],['Ficção','🚀',/sci-fi|science fiction|ficção|space|alien|future/],['Documentário','🌍',/documentary|documentário|nature|natureza|history|história|ciencia|ciência/]];
 function genreOf(c){if(c.genre)return c.genre;var s=(c.group+' '+c.name).toLowerCase();for(var i=0;i<GENRES.length;i++)if(GENRES[i][2].test(s))return GENRES[i][0];return 'Cinema';}
 function genreIcon(g){for(var i=0;i<GENRES.length;i++)if(GENRES[i][0]===g)return GENRES[i][1];return '🎬';}
@@ -475,7 +486,7 @@ function parse(t,force,forceGenre){var out=[],m=null,lines=t.split(/\r?\n/),i,l;
  for(i=0;i<lines.length;i++){l=lines[i].trim();
   if(l.indexOf('#EXTINF')===0){var nm=l.match(/,(.*)$/),lg=l.match(/tvg-logo="([^"]*)"/),gr=l.match(/group-title="([^"]*)"/);
    m={name:(nm?nm[1].trim():'Canal')||'Canal',logo:lg?lg[1]:'',group:gr?gr[1]:'Geral'};}
-  else if(l&&l.charAt(0)!=='#'&&m){m.url=l;m.grade=classify(m);/* fix6: canal de desenho ao vivo e canal; Desenhos so VOD Archive */if(forceGenre&&m.grade!=='canais')m.genre=forceGenre;if(m.grade==='filmes'||m.grade==='series')m.group=genreOf(m);if(/pluto/i.test(m.logo+' '+m.url))m.group=(m.group==='Geral'?'FAST Grátis':m.group+' · FAST');out.push(m);m=null;}}return out;}
+  else if(l&&l.charAt(0)!=='#'&&m){m.url=plutoDirect(l);m.grade=classify(m);/* fix6: canal de desenho ao vivo e canal; Desenhos so VOD Archive */if(forceGenre&&m.grade!=='canais')m.genre=forceGenre;if(m.grade==='filmes'||m.grade==='series')m.group=genreOf(m);if(/pluto/i.test(m.logo+' '+m.url))m.group=(m.group==='Geral'?'FAST Grátis':m.group+' · FAST');out.push(m);m=null;}}return out;}
 var SAMPLE=[
  {name:'Adrenalina Pura',group:'Ação',grade:'filmes',logo:'',url:''},{name:'Noite de Comédia',group:'Comédia',grade:'filmes',logo:'',url:''},
  {name:'Coração Valente',group:'Drama',grade:'filmes',logo:'',url:''},{name:'Mistério da Meia-Noite',group:'Terror',grade:'filmes',logo:'',url:''},
@@ -663,9 +674,10 @@ var PINNED=[
  {name:'Record SP',group:'Aberta · Verificado',grade:'canais',logo:'https://upload.wikimedia.org/wikipedia/pt/thumb/1/10/Logotipo_da_Record.png/960px-Logotipo_da_Record.png',url:'https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8'},
  {name:'RedeTV! Paraná',group:'Aberta · Verificado',grade:'canais',logo:'https://i.imgur.com/D8R0Af4.png',url:'https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8'},
  {name:'TV Cultura Fast',group:'Aberta · Verificado',grade:'canais',logo:'https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png',url:'https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8'},
- {name:'Record News · Pluto TV',group:'FAST Grátis · Verificado',grade:'canais',logo:'https://images.pluto.tv/channels/6102e04e9ab1db0007a980a1/colorLogoPNG.png',url:'https://jmp2.uk/plu-6102e04e9ab1db0007a980a1.m3u8'}];
+ {name:'Record News · Pluto TV',group:'FAST Grátis · Verificado',grade:'canais',logo:'https://images.pluto.tv/channels/6102e04e9ab1db0007a980a1/colorLogoPNG.png',url:'https://stitcher.pluto.tv/stitch/hls/channel/6102e04e9ab1db0007a980a1/master.m3u8?advertisingId=&appName=web&appVersion=unknown&deviceDNT=0&deviceId=channel&deviceMake=web&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=channel&terminate=false'}];
 function separate(list){var out=[],seen={};
- PINNED.concat(list).forEach(function(c){if(!c.url||seen[c.url])return;
+ PINNED.concat(list).forEach(function(c){c.url=plutoDirect(c.url);if(!c.url||seen[c.url]||brokenUrls.indexOf(c.url)>-1)return;
+  if(/\[geo-?blocked\]/i.test(c.name||''))return;
   if(c.grade==='desenhos'&&String(c.url).indexOf('archive:')!==0)c.grade=classify(c);
   /* fix12: Adult Swim Rick and Morty da lista publica e [Geo-blocked] (EUA), nao toca no Brasil; removido sem fonte pirata */
   if(/rick and morty/i.test(c.name||'')||/adultswim-vodlive\.cdn\.turner\.com\/live\/rick-and-morty/i.test(c.url))return;
@@ -719,16 +731,37 @@ function archiveCandidates(d,id){
  var base=(d.server&&d.dir)?('https://'+d.server+d.dir+'/'):('https://archive.org/download/'+id+'/');
  return files.map(function(x){return base+x.name.split('/').map(encodeURIComponent).join('/');});}
 function playDirect(u,name,fallbacks){
+ u=plutoDirect(u);
  $('st').textContent='▶ '+name;var v=$('v');v.style.display='block';v.controls=true;
- if(hls){hls.destroy();hls=null;}
+ if(hls){try{hls.destroy();}catch(e){}hls=null;}
+ var triedNative=false,triedHls=false,dead=false;
  function tryPlay(){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){$('st').textContent='Toque no ▶ do vídeo para assistir: '+name;});}catch(e){}}
- if(u.indexOf('.m3u8')>-1&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);
+ function fail(){
+  if(dead)return;
+  if(fallbacks&&fallbacks.length){dead=true;$('st').textContent='Esse arquivo não tocou, tentando outro...';playDirect(fallbacks[0],name,fallbacks.slice(1));return;}
+  if(!triedHls&&window.Hls&&Hls.isSupported()&&u.indexOf('.m3u8')>-1){startHls();return;}
+  if(!triedNative){startNative();return;}
+  dead=true;markBroken(u);render();
+  $('st').textContent='❌ '+name+' não respondeu e foi removido da lista. Toque em outro canal.';}
+ function startNative(){triedNative=true;if(hls){try{hls.destroy();}catch(e){}hls=null;}
+  v.removeAttribute('src');try{v.load();}catch(e){}v.src=u;tryPlay();}
+ function startHls(){triedHls=true;
+  /* fix19: poucas tentativas - Pluto bloqueia CORS do HLS.js (allow-origin so pluto.tv),
+     entao falhar rapido e cair para o player nativo em vez de travar carregando */
+  hls=new Hls({manifestLoadingMaxRetry:1,levelLoadingMaxRetry:1,fragLoadingMaxRetry:2,manifestLoadingTimeOut:10000});
+  hls.loadSource(u);hls.attachMedia(v);
   hls.on(Hls.Events.MANIFEST_PARSED,function(){tryPlay();});
-  hls.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal){if(hls){hls.destroy();hls=null;}v.src=u;tryPlay();$('st').textContent='Tentando outro modo de reprodução: '+name;}});}
- else{v.removeAttribute('src');v.load();v.src=u;tryPlay();}
- v.onerror=function(){
-  if(fallbacks&&fallbacks.length){$('st').textContent='Esse arquivo não tocou, tentando outro do Archive.org...';playDirect(fallbacks[0],name,fallbacks.slice(1));return;}
-  $('st').textContent='Esse vídeo não respondeu agora. Tente outro da lista.';};
+  hls.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal){
+   if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!hls.__rec){hls.__rec=1;try{hls.recoverMediaError();return;}catch(e){}}
+   fail();}});}
+ v.onerror=function(){fail();};
+ var isHls=u.indexOf('.m3u8')>-1;
+ var nativeOk=false;try{nativeOk=!!(v.canPlayType('application/vnd.apple.mpegurl')||v.canPlayType('application/x-mpegURL'));}catch(e){}
+ var isPluto=/pluto\.tv/i.test(u);
+ /* fix19: Pluto primeiro no player nativo do celular/iPad (sem CORS); HLS.js so se o nativo falhar */
+ if(isHls&&isPluto&&nativeOk)startNative();
+ else if(isHls&&window.Hls&&Hls.isSupported())startHls();
+ else startNative();
  try{v.scrollIntoView({block:'start'});}catch(e){window.scrollTo(0,0);}}
 function play(u,name){
  if(u.indexOf('archive:')===0){var id=u.slice(8);$('st').textContent='Carregando do Archive.org...';
@@ -750,6 +783,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix18-login-celular';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix19-pluto';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
