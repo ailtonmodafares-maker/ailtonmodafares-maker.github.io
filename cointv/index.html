@@ -48,8 +48,8 @@ h3.sec{font-size:21px;margin:26px 0 10px;font-weight:800}.explore{color:#54b9c5;
 .card{flex:0 0 268px;background:#1f1f1f;border-radius:6px;overflow:hidden;cursor:pointer;position:relative;transition:transform .22s,box-shadow .22s}
 .grid .card{flex:none}
 .card:hover{transform:scale(1.06);z-index:4;box-shadow:0 18px 42px rgba(0,0,0,.75)}
-.cover{height:151px;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden}
-.cover img{max-width:90%;max-height:100%;object-fit:contain;position:relative;filter:drop-shadow(0 8px 18px #0008)}
+.cover{height:151px;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden}.cover:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.38),transparent 34%),radial-gradient(circle at 18% 88%,rgba(0,0,0,.34),transparent 42%)}
+.cover img{max-width:92%;max-height:100%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 8px 18px #0008)}.cover-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;text-shadow:0 12px 32px #000;opacity:.95}.hero-art{position:absolute;right:8vw;top:50%;transform:translateY(-58%);font-size:min(34vw,300px);opacity:.9;text-shadow:0 24px 44px rgba(0,0,0,.75)}
 .cover .big{font-size:48px}
 .card.poster{flex-basis:176px}.grid .card.poster{flex:none}
 .poster .cover{height:264px;padding:0}.poster .cover img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
@@ -121,14 +121,21 @@ var SAMPLE=[
 function all(){return items.slice();}
 function byGrade(g){return all().filter(function(c){return g==='fav'?favs.indexOf(c.url)>-1&&c.url:c.grade===g;});}
 function antigoItems(){return all().filter(function(c){return (c.group||'').indexOf('Conteúdo Antigo')===0;});}
+function logoUrl(c){var u=String(c.logo||'').trim();if(!/^(https?:|data:image\/)/i.test(u))return '';return u;}
+function imgTag(c,cls){var u=logoUrl(c);if(!u)return '';var alt=u.replace(/^http:\/\//i,'https://');
+ return '<img '+(cls?'class="'+cls+'" ':'')+'loading="lazy" referrerpolicy="no-referrer" src="'+esc(alt)+'" data-alt="'+esc(u)+'" onerror="imgErr(this)" onload="imgOk(this)">';}
+function imgErr(el){var alt=el.getAttribute('data-alt');
+ if(alt&&el.src!==alt){el.removeAttribute('data-alt');el.src=alt;return;}
+ if(el.parentNode)el.parentNode.removeChild(el);}
+function imgOk(el){if(!el.naturalWidth||!el.naturalHeight)imgErr(el);}
 function card(c,poster){
  var fav=favs.indexOf(c.url)>-1;
  return '<div class="card'+(poster?' poster':'')+'" data-u="'+encodeURIComponent(c.url)+'" data-n="'+esc(c.name)+'">'
  +(poster?'':'<span class="badge">AO VIVO</span>')
  +(c.url?'<button class="fav'+(fav?' on':'')+'" data-f="'+encodeURIComponent(c.url)+'">★</button>':'')
  +'<div class="cover" style="background:'+grad(c.name)+'">'
- +(poster?'<span class="genre-art">'+genreIcon(c.group)+'</span>':'')
- +(c.logo?'<img loading="lazy" src="'+esc(c.logo)+'" onerror="this.style.display=\'none\'">':(poster?'':'<span class="big">📺</span>'))
+ +'<span class="cover-art" aria-hidden="true">'+(poster?genreIcon(c.group):(c.grade==='canais'?'📺':genreIcon(c.group)))+'</span>'
+ +imgTag(c,'')
  +'</div>'
  +'<div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(c.group)+'</div></div>';}
 function chips(list){
@@ -148,7 +155,7 @@ function heroItems(){var l=byGrade('canais').filter(function(c){return c.logo;})
 function heroHtml(){var hs=heroItems();if(!hs.length)return '<div class="hero"><div class="hc"><span class="tag">CoinTV</span><h2>Canais, filmes e séries</h2><p>Entre com seu código para carregar.</p></div></div>';var c=hs[heroIdx%hs.length];
  var h='<div class="hero" id="hero" style="background:'+grad(c.name+'hero')+'">'
  +'<div class="arrows"><button id="hprev">‹</button><button id="hnext">›</button></div>'
- +(c.logo?'<img src="'+esc(c.logo)+'" onerror="this.style.display=\'none\'">':'')
+ +'<span class="hero-art" aria-hidden="true">📺</span>'+imgTag(c,'')
  +'<div class="hc"><span class="tag">'+(c.grade==='canais'?'📺 AO VIVO AGORA':'🎬 DESTAQUE')+'</span>'
  +'<h2>'+esc(c.name)+'</h2><p>'+esc(c.group)+' • Grade '+(c.grade==='canais'?'1 · Canais TV':c.grade==='filmes'?'2 · Filmes':'3 · Séries')+'</p>'
  +'<button class="play" id="hplay">▶ Assistir</button></div><div class="dots">';
