@@ -63,7 +63,12 @@ video{width:100%;max-height:56vh;background:#000;border-radius:18px;margin-top:1
 function $(id){return document.getElementById(id);}
 var items=[],view='home',cat='',hls=null,unlocked=false,heroIdx=0,heroTimer=null;
 var favs=[];try{favs=JSON.parse(localStorage.getItem('cointv_favs')||'[]');}catch(e){}
-var cfg=window.COINTV_CONFIG||{};try{unlocked=localStorage.getItem('cointv_unlocked')==='1';}catch(e){}
+var cfg=window.COINTV_CONFIG||{};
+function saveSession(){try{localStorage.setItem('cointv_unlocked','1');localStorage.setItem('cointv_session','1');}catch(e){}
+ try{document.cookie='cointv_unlocked=1;max-age=31536000;path=/;SameSite=Lax';}catch(e){}}
+function readSession(){try{if(localStorage.getItem('cointv_unlocked')==='1')return true;}catch(e){}
+ return /(?:^|; )cointv_unlocked=1(?:;|$)/.test(document.cookie||'');}
+unlocked=readSession();if(unlocked)saveSession();
 var GRADS=[['#06b6d4','#7c3aed'],['#f59e0b','#ef4444'],['#ec4899','#7c3aed'],['#22c55e','#0ea5e9'],['#f97316','#db2777'],['#6366f1','#06b6d4'],['#eab308','#16a34a'],['#dc2626','#7c2d12']];
 function grad(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var g=GRADS[h%GRADS.length];return 'linear-gradient(135deg,'+g[0]+','+g[1]+')';}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
@@ -170,7 +175,7 @@ function loadPublic(done){var left=PUB.length,seen={},out=[];
  PUB.forEach(function(src){xhr('GET',src[0],null,function(s,t){
   if(s>=200&&s<300){parse(t,src[1]).forEach(function(c){if(!seen[c.url]){seen[c.url]=1;out.push(c);}});}
   if(--left===0){items=out;render();if(done)done(out.length);}});});}
-function unlock(){unlocked=true;try{localStorage.setItem('cointv_unlocked','1');}catch(e){}
+function unlock(){unlocked=true;saveSession();
  loadPublic(function(n){$('st').textContent='✅ Liberado! '+n+' itens públicos carregados.';go('home');});}
 function activate(){
  var code=$('code').value.replace(/\D/g,'');
@@ -181,7 +186,7 @@ function activate(){
  $('st').textContent='Validando no painel admin...';
  xhr('POST',url,JSON.stringify({code:code}),function(s,t){
   var d={};try{d=JSON.parse(t);}catch(e){}
-  if(s>=200&&s<300&&(d.ok||d.valid||d.success)){unlocked=true;try{localStorage.setItem('cointv_unlocked','1');}catch(e){}
+  if(s>=200&&s<300&&(d.ok||d.valid||d.success)){unlocked=true;saveSession();
    var pl=d.playlistUrl||d.m3uUrl||cfg.playlistUrl||'https://iptv-org.github.io/iptv/countries/br.m3u';
    xhr('GET',pl,null,function(s2,t2){if(s2>=200&&s2<300)items=parse(t2);
     $('st').textContent='✅ Liberado'+(d.expiresAt?' até '+new Date(d.expiresAt).toLocaleDateString('pt-BR'):'');go('home');});}
