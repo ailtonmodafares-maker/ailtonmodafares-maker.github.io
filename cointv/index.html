@@ -171,7 +171,7 @@ function gridHtml(list,poster){return list.length?'<div class="grid">'+list.map(
 function rowHtml(title,sub,list,poster){if(!list.length)return '<div class="rowsec"><div class="rowhead"><h3 class="sec">'+title+'</h3><p class="sub">'+sub+'</p></div><p class="sub">Nada aqui ainda.</p></div>';
  return '<div class="rowsec"><div class="rowhead"><h3 class="sec">'+title+'</h3><p class="sub">'+sub+'</p></div><div class="rowwrap"><button class="rowbtn prev">‹</button><div class="row">'+list.map(function(c){return card(c,poster);}).join('')+'</div><button class="rowbtn next">›</button></div></div>';}
 function rowsByCat(list,poster,limit){var cats=[],i;for(i=0;i<list.length;i++)if(cats.indexOf(list[i].group)<0)cats.push(list[i].group);
- return cats.slice(0,14).map(function(c){var l=list.filter(function(x){return x.group===c;});return rowHtml(esc(c),l.length+' títulos',l.slice(0,limit||30),poster);}).join('');}
+ return cats.slice(0,40).map(function(c){var l=list.filter(function(x){return x.group===c;});return rowHtml(esc(c),l.length+' títulos',l.slice(0,limit||30),poster);}).join('');}
 function heroItems(){var l=byGrade('canais').filter(function(c){return c.logo;}).slice(0,6);
  return l;}
 function heroHtml(){var hs=heroItems();if(!hs.length)return '<div class="hero"><div class="hc"><span class="tag">CoinTV</span><h2>Canais, filmes e séries</h2><p>Entre com seu código para carregar.</p></div></div>';var c=hs[heroIdx%hs.length];
@@ -257,11 +257,11 @@ function separate(list){var out=[],seen={};
   seen[c.url]=1;out.push(c);});
  return out;}
 function loadArchive(out,done){
- var qs=[['feature_films','filmes'],['animationandcartoons','desenhos'],['classic_tv','series']],left=0;
- qs.forEach(function(q){[1930,1940,1950,1960].forEach(function(dec){left++;
-  var u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:'+q[0]+' AND licenseurl:(*publicdomain*) AND year:['+dec+' TO '+(dec+9)+']')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=12&sort[]=downloads+desc&output=json';
+ var qs=[['feature_films','filmes','Filmes'],['animationandcartoons','desenhos','Desenhos'],['classic_tv','series','Séries e TV'],['prelinger','reportagens','Reportagens']],left=0;
+ qs.forEach(function(q){[1930,1940,1950,1960,1980,1990,2000].forEach(function(dec){left++;
+  var u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:'+q[0]+' AND licenseurl:(*publicdomain*) AND year:['+dec+' TO '+(dec+9)+']')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=8&sort[]=downloads+desc&output=json';
   xhr('GET',u,null,function(st,t){try{var d=JSON.parse(t).response.docs;
-   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Conteúdo Antigo · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});
+   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Conteúdo Antigo · '+q[2]+' · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});
   }catch(e){} if(--left===0)done();});});});
  if(!left)done();}
 function loadPublic(done){var left=PUB.length,out=[];
