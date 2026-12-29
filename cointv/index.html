@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoinTV</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23f5c518%27 stroke=%27%23ffdf6b%27 stroke-width=%276%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2758%27 font-weight=%27900%27 text-anchor=%27middle%27 fill=%27%237c4a03%27%3EC%3C/text%3E%3C/svg%3E">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js">document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#141414;color:#fff;overflow-x:hidden}
 a{color:inherit}button{cursor:pointer;font-family:inherit}
@@ -16,8 +17,11 @@ a{color:inherit}button{cursor:pointer;font-family:inherit}
 .top{position:fixed;top:0;left:76px;right:0;z-index:40;display:flex;gap:18px;align-items:center;padding:16px 4vw;background:linear-gradient(180deg,rgba(0,0,0,.82),transparent);transition:background .3s}
 .top h1{font-size:20px;margin:0;white-space:nowrap;text-shadow:0 2px 8px #000}
 .topnav{display:flex;gap:18px;font-size:14px;color:#e5e5e5}.topnav button{background:none;border:0;color:inherit;font-weight:600;padding:4px 0}.topnav button:hover{color:#f5c518}
-.search{margin-left:auto;width:min(340px,42vw);padding:11px 16px;border-radius:4px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.72);color:#fff;font-size:15px;outline:none}
-.search:focus{border-color:#f5c518}
+.searchbox{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.65);border-radius:4px;padding:0 6px 0 12px;width:min(360px,44vw)}
+.searchbox:focus-within{border-color:#f5c518;box-shadow:0 0 0 2px rgba(245,197,24,.35)}
+.searchbtn{background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:9px 2px;flex:0 0 auto}
+.search{flex:1;min-width:0;padding:11px 4px;border:0;background:transparent;color:#fff;font-size:15px;outline:none}
+.search::placeholder{color:#d4d4d8}
 #st{position:fixed;left:96px;bottom:18px;z-index:60;color:#141414;background:#f5c518;font-weight:700;padding:0 16px;border-radius:6px;box-shadow:0 8px 28px #000a}
 #st:not(:empty){padding:11px 16px}
 .hero{position:relative;min-height:82vh;display:flex;align-items:flex-end;padding:110px 4vw 72px;overflow:hidden;background:#000;transition:background .6s}
@@ -32,7 +36,7 @@ a{color:inherit}button{cursor:pointer;font-family:inherit}
 .rows{margin-top:-46px;position:relative;z-index:5}
 .rowsec{margin:0 0 8px;padding:0 0 0 4vw}
 .rowhead{display:flex;align-items:baseline;gap:14px;padding-right:4vw}
-h3.sec{font-size:21px;margin:26px 0 10px;font-weight:800}.sub{color:#b3b3b3;margin:0;font-size:13px}
+h3.sec{font-size:21px;margin:26px 0 10px;font-weight:800}.explore{color:#54b9c5;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s}.rowsec:hover .explore{opacity:1}.sub{color:#b3b3b3;margin:0;font-size:13px}
 .chips{display:flex;gap:8px;overflow:auto;padding:8px 4vw 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;background:#2a2a2a;color:#e5e5e5;border:1px solid #404040;padding:7px 15px;border-radius:999px;font-weight:600}.chip.on{background:#f5c518;color:#000;border-color:#f5c518}
 .rowwrap{position:relative}
@@ -59,7 +63,7 @@ video{width:calc(100% - 8vw);max-height:62vh;background:#000;margin:86px 4vw 0;d
 .panel{background:#1f1f1f;border:1px solid #333;border-radius:8px;padding:30px;max-width:560px;margin:110px auto 0}
 .panel input{width:100%;padding:15px;border-radius:5px;border:1px solid #555;background:#141414;color:#fff;font-size:19px;letter-spacing:2px;text-align:center;margin:12px 0}
 .panel .go{width:100%;background:#f5c518;color:#000;border:0;padding:15px;border-radius:5px;font-weight:900;font-size:16px}
-@media(max-width:760px){.side{width:60px;padding:12px 6px}.side:hover{width:60px}.side .lbl,.logo span{display:none}.coin{flex-basis:42px;width:42px;height:42px}.main{margin-left:60px}.top{left:60px;padding:12px}.top h1,.topnav{display:none}.search{width:100%}.hero{min-height:68vh;padding:90px 20px 58px}.hero img{width:62vw;right:10px;top:42%}.hero p{font-size:15px}.rows{margin-top:-28px}.rowsec{padding-left:16px}.row{padding-right:16px}.card{flex-basis:210px}.cover{height:118px}.card.poster{flex-basis:142px}.poster .cover{height:213px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:10px 16px}.page{padding:76px 16px 0}video{width:calc(100% - 24px);margin:72px 12px 0}}
+@media(max-width:760px){.side{width:60px;padding:12px 6px}.side:hover{width:60px}.side .lbl,.logo span{display:none}.coin{flex-basis:42px;width:42px;height:42px}.main{margin-left:60px}.top{left:60px;padding:12px}.top h1,.topnav{display:none}.searchbox{width:100%}.hero{min-height:68vh;padding:90px 20px 58px}.hero img{width:62vw;right:10px;top:42%}.hero p{font-size:15px}.rows{margin-top:-28px}.rowsec{padding-left:16px}.row{padding-right:16px}.card{flex-basis:210px}.cover{height:118px}.card.poster{flex-basis:142px}.poster .cover{height:213px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:10px 16px}.page{padding:76px 16px 0}video{width:calc(100% - 24px);margin:72px 12px 0}}
 </style></head><body>
 <nav class="side">
  <div class="logo"><div class="coin" aria-label="Moeda de ouro CoinTV">C</div><span>Coin<i>TV</i></span></div>
@@ -73,7 +77,7 @@ video{width:calc(100% - 8vw);max-height:62vh;background:#000;margin:86px 4vw 0;d
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
 </nav>
 <div class="main">
- <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="fav">Minha lista</button></div><input class="search" id="q" placeholder="Buscar títulos..."></div>
+ <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
  <p id="st"></p>
  <video id="v" controls playsinline></video>
  <div id="view"></div>
@@ -154,7 +158,7 @@ function render(){
   var qv=$('q').value;
   h=heroHtml()+'<div class="rows">'
   +rowHtml('📺 Canais TV ao vivo',byGrade('canais').length+' canais',filt(byGrade('canais')).slice(0,40),false)
-  +(qv?'':rowsByCat(byGrade('canais'),false,30))
+  +(qv?'':rowsByCat(byGrade('canais'),false,30)+rowsByCat(byGrade('filmes'),true,30)+rowsByCat(byGrade('series'),true,30))
   +rowHtml('🎬 Filmes',byGrade('filmes').length+' filmes',filt(byGrade('filmes')).slice(0,40),true)
   +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,40),true)
   +(byGrade('fav').length?rowHtml('★ Minha lista',byGrade('fav').length+' favoritos',byGrade('fav'),false):'')
@@ -244,4 +248,5 @@ for(i=0;i<navs.length;i++)(function(b){b.onclick=function(){go(b.getAttribute('d
 $('q').oninput=render;
 render();
 loadPublic();
+document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
