@@ -139,14 +139,15 @@ h3.sec{color:#fff!important;font-size:20px!important}
  <button class="nav" data-v="series"><span class="ic">🍿</span><span class="lbl">Séries</span></button>
  <button class="nav" data-v="desenhos"><span class="ic">🎨</span><span class="lbl">Desenhos</span></button>
  <button class="nav" data-v="antigo" title="Conteúdo Antigo" aria-label="Conteúdo Antigo"><span class="ic">📼</span><span class="lbl">Conteúdo Antigo</span></button>
+ <button class="nav" data-v="jogos"><span class="ic">🎮</span><span class="lbl">Jogos</span></button>
  <button class="nav" data-v="fav"><span class="ic">★</span><span class="lbl">Favorites</span></button>
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix3-prime</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix4-jogos</div>
 </nav>
 <div class="main">
- <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
+ <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
  <p id="st"></p>
  <video id="v" controls playsinline></video>
  <div id="view"></div>
@@ -230,8 +231,16 @@ function heroHtml(){var hs=heroItems();if(!hs.length)return '<div class="hero"><
  +'<button class="play" id="hplay">▶ Assistir</button></div><div class="dots">';
  for(var i=0;i<hs.length;i++)h+='<button data-h="'+i+'" class="'+(i===heroIdx%hs.length?'on':'')+'"></button>';
  return h+'</div></div>';}
+
+var GAMES=[
+ {name:'Futebol Retrô 98',group:'Jogo do Ailton · CoinGames',grade:'jogos',logo:'',url:'https://muse.ai/s/futebol-retro-ps1-original-xkl6x0xmxn7xwxtxha/DfkTcTu7_ILjV5pth50kIMq85U5hw_Q3w3iBIwPKbN0',icon:'⚽'},
+ {name:'2048',group:'Grátis · Open source MIT',grade:'jogos',logo:'',url:'https://gabrielecirulli.github.io/2048/',icon:'🔢'},
+ {name:'Hextris',group:'Grátis · Open source',grade:'jogos',logo:'',url:'https://hextris.github.io/hextris/',icon:'⬡'},
+ {name:'Clumsy Bird',group:'Grátis · Open source',grade:'jogos',logo:'',url:'https://ellisonleao.github.io/clumsy-bird/',icon:'🐤'}];
+function gameCard(c){return '<a class="card" href="'+esc(c.url)+'" target="_blank" rel="noopener" style="text-decoration:none;color:#fff"><div class="cover" style="background:'+grad(c.name)+'"><span class="cover-art">'+c.icon+'</span></div><div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(c.group)+' · tocar para jogar</div></a>';}
+function gamesHtml(){return '<div class="page"><h3 class="sec">🎮 Jogos</h3><p class="sub">Jogos do Ailton e jogos grátis open source. Sem ROM.</p></div><div class="grid">'+GAMES.map(gameCard).join('')+'</div>';}
 function render(){
- var titles={home:'Home',canais:'Canais TV',filmes:'Filmes',series:'Séries',desenhos:'Desenhos',antigo:'Conteúdo Antigo',fav:'Favorites',settings:'Settings',login:'Login'};
+ var titles={home:'Home',canais:'Canais TV',filmes:'Filmes',series:'Séries',desenhos:'Desenhos',antigo:'Conteúdo Antigo',jogos:'Jogos',fav:'Favorites',settings:'Settings',login:'Login'};
  $('ttl').textContent=titles[view];var h='';
  if(view==='home'){
   var qv=$('q').value;
@@ -242,8 +251,10 @@ function render(){
   +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,24),true)
   +rowHtml('🎨 Desenhos',byGrade('desenhos').length+' desenhos',filt(byGrade('desenhos')).slice(0,24),true)
   +rowHtml('📼 Conteúdo Antigo',antigoItems().length+' itens do Archive.org',filt(antigoItems()).slice(0,24),true)
+  +'<div class="rowsec"><div class="rowhead"><h3 class="sec">🎮 Jogos</h3><p class="sub">'+GAMES.length+' jogos grátis</p></div><div class="row">'+GAMES.map(gameCard).join('')+'</div></div>'
   +(byGrade('fav').length?rowHtml('★ Minha lista',byGrade('fav').length+' favoritos',byGrade('fav'),false):'')
   +'</div>';
+ }else if(view==='jogos'){h=gamesHtml();
  }else if(view==='canais'||view==='filmes'||view==='series'||view==='desenhos'||view==='antigo'||view==='fav'){
   var g=view,list=g==='antigo'?antigoItems():byGrade(g);
   h='<div class="page"><h3 class="sec">'+titles[g]+'</h3><p class="sub">'+list.length+' itens • toque numa capa para assistir</p></div>'+chips(list);
@@ -363,6 +374,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix3-prime';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix4-jogos';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
