@@ -300,7 +300,7 @@ video{border:2px solid rgba(0,229,255,.65);box-shadow:0 0 30px rgba(0,229,255,.3
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix11-jogos</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix12-rick</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -484,6 +484,8 @@ var PINNED=[
 function separate(list){var out=[],seen={};
  PINNED.concat(list).forEach(function(c){if(!c.url||seen[c.url])return;
   if(c.grade==='desenhos'&&String(c.url).indexOf('archive:')!==0)c.grade=classify(c);
+  /* fix12: Adult Swim Rick and Morty da lista publica e [Geo-blocked] (EUA), nao toca no Brasil; removido sem fonte pirata */
+  if(/rick and morty/i.test(c.name||'')||/adultswim-vodlive\.cdn\.turner\.com\/live\/rick-and-morty/i.test(c.url))return;
   if(/:\/\/\d+\.\d+\.\d+\.\d+/.test(c.url)||/token=/.test(c.url))return;
   seen[c.url]=1;out.push(c);});
  return out;}
@@ -563,6 +565,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix11-jogos';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix12-rick';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
