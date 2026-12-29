@@ -85,6 +85,14 @@ video{width:calc(100% - 8vw);max-height:62vh;background:#000;margin:86px 4vw 0;d
 h3.sec{letter-spacing:-.2px}
 @media(max-width:760px){.card{flex-basis:72vw;max-width:280px}.card.poster{flex-basis:42vw;max-width:170px}.cover{height:auto}.poster .cover{height:auto}.rowbtn{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .ver{font-size:11px;color:#f5c518;font-weight:800;text-align:center;padding:8px 2px;white-space:normal;line-height:1.25}.name{color:#fff!important}
+
+/* fix2: nomes sempre visiveis no celular, sem hover */
+.card{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;background:#1c1c1c!important}
+.card .cover{flex:0 0 auto!important}
+.card .name{display:block!important;visibility:visible!important;opacity:1!important;color:#fff!important;background:#1c1c1c!important;font-size:16px!important;line-height:1.25!important;font-weight:800!important;padding:10px 11px 3px!important;min-height:30px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word!important;position:relative!important;z-index:5!important}
+.card .cat{display:block!important;visibility:visible!important;opacity:1!important;color:#d4d4d8!important;background:#1c1c1c!important;font-size:13px!important;line-height:1.3!important;padding:0 11px 12px!important;min-height:18px!important;white-space:normal!important;overflow:visible!important;position:relative!important;z-index:5!important}
+.card .hoverplay{display:none!important}
+@media(max-width:760px){.card .name{font-size:16px!important;padding:10px 10px 3px!important}.card .cat{font-size:13px!important}}
 </style></head><body>
 <nav class="side">
  <div class="logo"><div class="coin" aria-label="Moeda de ouro CoinTV">C</div><span>Coin<i>TV</i></span></div>
@@ -98,7 +106,7 @@ h3.sec{letter-spacing:-.2px}
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix1</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix2</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -151,6 +159,7 @@ function imgErr(el){var alt=el.getAttribute('data-alt');
  if(el.parentNode)el.parentNode.removeChild(el);}
 function imgOk(el){if(!el.naturalWidth||!el.naturalHeight)imgErr(el);}
 function card(c,poster){
+ c.name=String(c.name||'').trim()||'Sem nome';c.group=String(c.group||'').trim()||'Geral';
  var fav=favs.indexOf(c.url)>-1;
  return '<div class="card'+(poster?' poster':'')+'" tabindex="0" role="button" aria-label="Assistir '+esc(c.name)+'" data-u="'+encodeURIComponent(c.url)+'" data-n="'+esc(c.name)+'">'
  +(poster?'':'<span class="badge">AO VIVO</span>')
@@ -317,6 +326,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix1';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix2';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
