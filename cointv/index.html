@@ -432,6 +432,7 @@ video{border:1px solid var(--u-line)!important;box-shadow:0 24px 54px rgba(0,0,0
 #pbar b{font-size:16px}#pstatus{color:#f5c518;font-weight:700;font-size:13px;flex:1 1 100%}
 #pbar button,#pbar a{background:#f5c518;color:#111;border:0;border-radius:999px;padding:10px 14px;font-weight:900;text-decoration:none;font-size:14px}
 #pbox video{width:100%!important;margin:0!important;max-height:56svh!important;display:block!important;background:#000;aspect-ratio:16/9}
+#ytframe{width:100%;aspect-ratio:16/9;max-height:56svh;border:0;display:none;background:#000}
 @media(min-width:761px){#pbox{margin:96px 4vw 10px}}
 
 /* fix21: controle TCL / TV - foco bem visivel nas setas do controle */
@@ -470,12 +471,12 @@ body.tv-mode .nav:focus,body.tv-mode .chip:focus,body.tv-mode button:focus{outli
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix23-tcl-setas-ok</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix24-comedia</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="pluto">Pluto TV</button><button data-v="samsung">Samsung TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
  <p id="st"></p>
- <div id="pbox" style="display:none"><div id="pbar"><b id="ptitle"></b><span id="pstatus"></span><button type="button" id="pprev">⏮ Canal anterior</button><button type="button" id="pnext">Canal seguinte ⏭</button><button type="button" id="pfull">⛶ Tela cheia</button><a id="pout" target="_blank" rel="noopener">Abrir fora</a><button type="button" id="pclose">✕ Fechar</button></div><video id="v" controls playsinline webkit-playsinline tabindex="0" aria-label="Vídeo CoinTV. OK pausa ou continua, setas esquerda e direita avançam ou voltam, CH mais e CH menos trocam de canal"></video></div><div id="remotehint">Bolinha na tela? Segure OK por 1 segundo, aperte ▼ e confirme navegação direta. Depois: setas mover · OK abrir · Voltar fechar</div>
+ <div id="pbox" style="display:none"><div id="pbar"><b id="ptitle"></b><span id="pstatus"></span><button type="button" id="pprev">⏮ Canal anterior</button><button type="button" id="pnext">Canal seguinte ⏭</button><button type="button" id="pfull">⛶ Tela cheia</button><a id="pout" target="_blank" rel="noopener">Abrir fora</a><button type="button" id="pclose">✕ Fechar</button></div><video id="v" controls playsinline webkit-playsinline tabindex="0" aria-label="Vídeo CoinTV. OK pausa ou continua, setas esquerda e direita avançam ou voltam, CH mais e CH menos trocam de canal"></video><iframe id="ytframe" title="Filme completo no YouTube oficial" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div id="remotehint">Bolinha na tela? Segure OK por 1 segundo, aperte ▼ e confirme navegação direta. Depois: setas mover · OK abrir · Voltar fechar</div>
  <div id="view"></div>
 </div>
 <script>
@@ -562,7 +563,7 @@ function card(c,poster){
  +imgTag(c,'')
  +'</div>'
  +'<span class="hoverplay"><i>▶</i>Assistir</span>'
- +'<div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(isPluto(c)?plutoCat(c)+' · Pluto TV':(isSamsung(c)?samsungCat(c)+' · Samsung TV':c.group))+'</div></div>';}
+ +'<div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(isPluto(c)?plutoCat(c)+' · Pluto TV':(isSamsung(c)?samsungCat(c)+' · Samsung TV':c.group+(c.src?' · '+c.src:'')))+'</div></div>';}
 function chips(list){
  var cats=[],i;for(i=0;i<list.length;i++)if(cats.indexOf(list[i].group)<0)cats.push(list[i].group);
  cats.sort(function(a,b){var ga=GENRES.map(function(x){return x[0];}),ia=ga.indexOf(a),ib=ga.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});var h='<div class="chips"><button class="chip'+(!cat?' on':'')+'" data-c="">Todas</button>';
@@ -617,6 +618,7 @@ function render(){
   +(qv?'':rowsByCat(byGrade('canais'),false,16))
     +(plutoItems().length?rowHtml('🪐 Pluto TV',plutoItems().length+' Pluto · '+plutoByCat('🎨 Desenhos Pluto').length+' desenhos · '+plutoByCat('🎬 Filmes Pluto').length+' filmes',filt(plutoByCat('🎨 Desenhos Pluto').concat(plutoByCat('🎬 Filmes Pluto'),plutoItems())).slice(0,24),false):'')
   +(samsungItems().length?rowHtml('📺 Samsung TV',samsungItems().length+' canais públicos Samsung',filt(samsungItems()).slice(0,24),false):'')
+  +(comedyItems().length?rowHtml('😂 Comédia · Filmes completos',comedyItems().length+' filmes completos grátis · YouTube oficial · HD/Full HD',filt(comedyItems()).slice(0,24),true):'')
   +rowHtml('🎬 Filmes',byGrade('filmes').length+' filmes',filt(byGrade('filmes')).slice(0,24),true)
   +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,24),true)
   +rowHtml('🎨 Desenhos',byGrade('desenhos').length+' desenhos · domínio público Archive.org',filt(byGrade('desenhos')).slice(0,24),true)
@@ -721,15 +723,32 @@ var PINNED=[
  {name:'RedeTV! Paraná',group:'Aberta · Verificado',grade:'canais',logo:'https://i.imgur.com/D8R0Af4.png',url:'https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8'},
  {name:'TV Cultura Fast',group:'Aberta · Verificado',grade:'canais',logo:'https://i.ibb.co/HDv0ZPZ1/quadrada-3-pequeno-1723832301.png',url:'https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8'},
  {name:'Record News · Pluto TV',group:'FAST Grátis · Verificado',grade:'canais',logo:'https://images.pluto.tv/channels/6102e04e9ab1db0007a980a1/colorLogoPNG.png',url:'https://stitcher.pluto.tv/stitch/hls/channel/6102e04e9ab1db0007a980a1/master.m3u8?advertisingId=&appName=web&appVersion=unknown&deviceDNT=0&deviceId=channel&deviceMake=web&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&serverSideAds=false&sid=channel&terminate=false'}];
+/* fix24: filmes completos de comedia variados, so canal oficial gratis no YouTube (Europa Filmes, Filmelier TV, Museu Mazzaropi); capa = miniatura oficial do video; qualidade HD/Full HD que o YouTube liberar */
+function ytFilm(name,src,id){return {name:name,group:'Comédia',grade:'filmes',logo:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',url:'youtube:'+id,src:src};}
+var COMEDY=[
+ ytFilm('Minha Mãe é uma Peça (2013)','Filmelier TV · YouTube oficial grátis','ZihaeT4co74'),
+ ytFilm('Muita Calma Nessa Hora (2010)','Europa Filmes · YouTube oficial grátis','44sgYnTQhzE'),
+ ytFilm('Entrando Numa Roubada (2015)','Europa Filmes · YouTube oficial grátis','hLHBKC04T8c'),
+ ytFilm('Ninguém Ama Ninguém por Mais de Dois Anos (2015)','Europa Filmes · YouTube oficial grátis','KeqLu6zAc6c'),
+ ytFilm('Só Termina Quando Acaba','Europa Filmes · YouTube oficial grátis','i01b3MJlsM0'),
+ ytFilm('Aventuras de um Paraíba (1982)','Europa Filmes · YouTube oficial grátis','JUgzyiYPeuA'),
+ ytFilm('Os Cosmonautas · Grande Otelo','Europa Filmes · YouTube oficial grátis','0BsL81USd4g'),
+ ytFilm('Pistoleiro Bossa Nova (1959)','Europa Filmes · YouTube oficial grátis','sVQFzUSTlB4'),
+ ytFilm('Zé do Periquito (1960) · Restaurado · Mazzaropi','Museu Mazzaropi · YouTube oficial grátis','KOsl_Mu754g'),
+ ytFilm('O Corintiano (1966) · Mazzaropi','Museu Mazzaropi · YouTube oficial grátis','MgyFcHCRV2E'),
+ ytFilm('Jeca Contra o Capeta (1975) · Mazzaropi','Museu Mazzaropi · YouTube oficial grátis','TXxFzjcNxqs'),
+ ytFilm('Jeca e Seu Filho Preto (1978) · Mazzaropi','Museu Mazzaropi · YouTube oficial grátis','kGz8jMcZX-k'),
+ ytFilm('Jeca Tatu (1959) · Mazzaropi','Museu Mazzaropi · YouTube oficial grátis','O07_cmzLvok')];
+function comedyItems(){return all().filter(function(c){return String(c.url||'').indexOf('youtube:')===0;});}
 function separate(list){var out=[],seen={};
- PINNED.concat(list).forEach(function(c){c.url=plutoDirect(c.url);if(!c.url||seen[c.url]||brokenUrls.indexOf(c.url)>-1)return;
+ PINNED.concat(COMEDY,list).forEach(function(c){c.url=plutoDirect(c.url);if(!c.url||seen[c.url]||brokenUrls.indexOf(c.url)>-1)return;
   if(/\[geo-?blocked\]/i.test(c.name||''))return;
   if(c.grade==='desenhos'&&String(c.url).indexOf('archive:')!==0)c.grade=classify(c);
   /* fix12: Adult Swim Rick and Morty da lista publica e [Geo-blocked] (EUA), nao toca no Brasil; removido sem fonte pirata */
   if(/rick and morty/i.test(c.name||'')||/adultswim-vodlive\.cdn\.turner\.com\/live\/rick-and-morty/i.test(c.url))return;
   if(/:\/\/\d+\.\d+\.\d+\.\d+/.test(c.url)||/token=/.test(c.url))return;
   seen[c.url]=1;out.push(c);});
- var pin={};PINNED.forEach(function(c,i){pin[c.url]=i+1;});
+ var pin={};PINNED.forEach(function(c,i){pin[c.url]=i+1;});COMEDY.forEach(function(c,i){pin[c.url]=10+i;});
  out.sort(function(a,b){var pa=pin[a.url]||99,pb=pin[b.url]||99;if(pa!==pb)return pa-pb;return (b.logo?1:0)-(a.logo?1:0);});
  return out;}
 function loadArchive(out,done){
@@ -783,6 +802,7 @@ function playDirect(u,name,fallbacks){
  if(/stitcher\.pluto\.tv/i.test(u)){var sid='ctv'+Math.random().toString(36).slice(2,12);
   u=u.replace(/([?&]sid=)[^&]*/,'$1'+sid).replace(/([?&]deviceId=)[^&]*/,'$1'+sid);}
  var v=$('v'),box=$('pbox');
+ var yt=$('ytframe');if(yt){yt.removeAttribute('src');yt.style.display='none';}v.style.display='block';
  $('st').textContent='▶ '+name;
  if(box){box.style.display='block';$('ptitle').textContent=name;$('pstatus').textContent='Carregando... toque no ▶ se não começar sozinho.';$('pout').href=u;}
  v.style.display='block';v.controls=true;v.setAttribute('playsinline','');
@@ -839,8 +859,22 @@ function switchChannel(d){
  var c=nowList[nowIdx];
  $('st').textContent=(d>0?'⏭ ':'⏮ ')+c.name+' ('+(nowIdx+1)+'/'+nowList.length+')';
  play(c.url,c.name);}
+function playYouTube(id,name){
+ var box=$('pbox'),v=$('v'),yt=$('ytframe');
+ if(hls){try{hls.destroy();}catch(e){}hls=null;}
+ try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
+ v.style.display='none';
+ if(box){box.style.display='block';$('ptitle').textContent=name;
+  $('pstatus').textContent='😂 Filme completo grátis no YouTube oficial, na melhor qualidade que o YouTube liberar (HD/Full HD). Se não começar, toque no ▶ do filme. Se o canal bloquear aqui, toque em Abrir fora.';
+  $('pout').href='https://www.youtube.com/watch?v='+id;}
+ $('st').textContent='▶ '+name+' · filme completo de comédia';
+ yt.style.display='block';
+ yt.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1';
+ setTimeout(function(){try{(box||yt).scrollIntoView({block:'start'});}catch(e){window.scrollTo(0,0);}
+  var b=$('pfull');if(b&&window.__tvMode)try{b.focus({preventScroll:true});}catch(e){}},60);}
 function play(u,name){
  rememberList(u);
+ if(u.indexOf('youtube:')===0){playYouTube(u.slice(8),name);return;}
  if(u.indexOf('archive:')===0){var id=u.slice(8);$('st').textContent='Carregando do Archive.org...';
   xhr('GET','https://archive.org/metadata/'+encodeURIComponent(id),null,function(st,t){
    try{var d=JSON.parse(t),cands=archiveCandidates(d,id);
@@ -862,7 +896,7 @@ window.__tvMode=/TCL|Android TV|SmartTV|SMART-TV|WebTV|BRAVIA|webOS|Tizen|Google
 function tvOn(){if(!window.__tvMode){window.__tvMode=true;}try{document.body.className+=(document.body.className.indexOf('tv-mode')<0?' tv-mode':'');}catch(e){}}
 if(window.__tvMode)tvOn();
 function tvFocusables(){
- var sel='.side .nav,.topnav button,#qbtn,#q,#pbar button,#pbar a,#v,.hero .play,.hero .arrows button,.chip,.card,.panel button,.panel input,.panel a,.gamebtn';
+ var sel='.side .nav,.topnav button,#qbtn,#q,#pbar button,#pbar a,#v,#ytframe,.hero .play,.hero .arrows button,.chip,.card,.panel button,.panel input,.panel a,.gamebtn';
  var els=document.querySelectorAll(sel),out=[],i;
  for(i=0;i<els.length;i++){var el=els[i];
   if(el.disabled||el.getAttribute('tabindex')==='-1')continue;
@@ -946,6 +980,7 @@ function closePlayer(){
  var v=$('v');try{v.pause();}catch(e){}
  if(hls){try{hls.destroy();}catch(e){}hls=null;}
  v.removeAttribute('src');try{v.load();}catch(e){}
+ var yt=$('ytframe');if(yt){yt.removeAttribute('src');yt.style.display='none';}v.style.display='block';
  $('pbox').style.display='none';
  if(lastCardKey&&tvRestoreFocus(lastCardKey))return;
  var f=tvFirstContent();if(f)tvFocusEl(f);}
@@ -1016,9 +1051,9 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.top')
 if($('pclose'))$('pclose').onclick=closePlayer;
 if($('pprev'))$('pprev').onclick=function(){switchChannel(-1);};
 if($('pnext'))$('pnext').onclick=function(){switchChannel(1);};
-if($('pfull'))$('pfull').onclick=function(){var v=$('v');try{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();}catch(e){}};
-items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix23-tcl-setas-ok';});
+if($('pfull'))$('pfull').onclick=function(){var yt=$('ytframe');var v=(yt&&yt.style.display!=='none'&&yt.getAttribute('src'))?yt:$('v');try{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();}catch(e){}};
+items=PINNED.concat(COMEDY);render();$('st').textContent='Carregando canais, filmes e séries...';
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix24-comedia';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 if(window.__tvMode){var tvBoot=function(){var n=document.querySelector('.side .nav.on')||document.querySelector('.side .nav');if(n&&(!document.activeElement||document.activeElement===document.body))tvFocusEl(n,true);};setTimeout(tvBoot,50);setTimeout(tvBoot,400);setTimeout(tvBoot,1200);document.addEventListener('click',function(){tvOn();},true);}
 </script></body></html>
