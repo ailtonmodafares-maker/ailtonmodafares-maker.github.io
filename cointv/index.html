@@ -48,9 +48,9 @@ video{width:100%;max-height:56vh;background:#000;border-radius:18px;margin-top:1
 <nav class="side">
  <div class="logo"><b>C</b><span>CoinTV</span></div>
  <button class="nav on" data-v="home"><span class="ic">⌂</span><span class="lbl">Home</span></button>
- <button class="nav" data-v="canais"><span class="ic">📺</span><span class="lbl">Live TV</span></button>
- <button class="nav" data-v="filmes"><span class="ic">🎬</span><span class="lbl">Movies</span></button>
- <button class="nav" data-v="series"><span class="ic">🍿</span><span class="lbl">Series</span></button>
+ <button class="nav" data-v="canais"><span class="ic">📺</span><span class="lbl">Canais TV</span></button>
+ <button class="nav" data-v="filmes"><span class="ic">🎬</span><span class="lbl">Filmes</span></button>
+ <button class="nav" data-v="series"><span class="ic">🍿</span><span class="lbl">Séries</span></button>
  <button class="nav" data-v="fav"><span class="ic">★</span><span class="lbl">Favorites</span></button>
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
@@ -127,7 +127,7 @@ function heroHtml(){var hs=heroItems(),c=hs[heroIdx%hs.length];
  for(var i=0;i<hs.length;i++)h+='<button data-h="'+i+'" class="'+(i===heroIdx%hs.length?'on':'')+'"></button>';
  return h+'</div></div>';}
 function render(){
- var titles={home:'Home',canais:'Live TV',filmes:'Movies',series:'Series',fav:'Favorites',settings:'Settings',login:'Login'};
+ var titles={home:'Home',canais:'Canais TV',filmes:'Filmes',series:'Séries',fav:'Favorites',settings:'Settings',login:'Login'};
  $('ttl').textContent=titles[view];var h='';
  if(view==='home'){
   h=heroHtml()
@@ -176,15 +176,23 @@ function bind(){
   $('activate').onclick=activate;}
  if($('loadm3u'))$('loadm3u').onclick=function(){var u=$('m3u').value.trim();if(!u)return;
   $('st').textContent='Carregando playlist...';
-  xhr('GET',u,null,function(s,t){if(s>=200&&s<300){items=parse(t);$('st').textContent=items.length+' itens carregados.';go('home');}
+  xhr('GET',u,null,function(s,t){if(s>=200&&s<300){items=separate(parse(t));$('st').textContent=items.length+' itens carregados.';go('home');}
    else $('st').textContent='Não abriu a playlist (HTTP '+s+').';});};}
 function sha256(ascii){function rr(v,a){return (v>>>a)|(v<<(32-a));}var mp=Math.pow,mw=mp(2,32),i,j,result='';var words=[],abl=ascii.length*8;var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[];var pc=k.length,isC={};for(var cand=2;pc<64;cand++){if(!isC[cand]){for(i=0;i<313;i+=cand)isC[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0;}}ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return '';words[i>>2]|=j<<((3-i)%4)*8;}words[words.length]=(abl/mw)|0;words[words.length]=abl;for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;}for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?'0':'')+b.toString(16);}}return result;}
 var CODE_HASH='6fb6d9829e3f4e49574aae62a27f9566535645c05ed452dc6cc9104a3ce1fe0a';
 var PUB=[['https://iptv-org.github.io/iptv/countries/br.m3u','canais'],['https://iptv-org.github.io/iptv/categories/movies.m3u','filmes'],['https://iptv-org.github.io/iptv/categories/series.m3u','series'],['https://iptv-org.github.io/iptv/categories/animation.m3u','filmes','Desenho'],['https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8','canais']];
-function loadPublic(done){var left=PUB.length,seen={},out=[];
+function separate(list){var film={},ser={},out=[],seen={};
+ list.forEach(function(c){if(c.grade==='filmes')film[c.url]=1;if(c.grade==='series')ser[c.url]=1;});
+ list.forEach(function(c){
+  if(c.grade==='canais'&&(film[c.url]||ser[c.url]))return;
+  if(c.grade==='filmes'&&ser[c.url])return;
+  if(c.grade==='canais'&&/movie|filme|series|série|animation|animação/i.test(c.group))return;
+  var k=c.grade+'|'+c.url;if(seen[k])return;seen[k]=1;out.push(c);});
+ return out;}
+function loadPublic(done){var left=PUB.length,out=[];
  PUB.forEach(function(src){xhr('GET',src[0],null,function(s,t){
-  if(s>=200&&s<300){parse(t,src[1],src[2]).forEach(function(c){if(!seen[c.url]){seen[c.url]=1;out.push(c);}});}
-  if(--left===0){items=out;render();if(done)done(out.length);}});});}
+  if(s>=200&&s<300){parse(t,src[1],src[2]).forEach(function(c){out.push(c);});}
+  if(--left===0){items=separate(out);render();if(done)done(items.length);}});});}
 function unlock(){unlocked=true;saveSession();
  loadPublic(function(n){$('st').textContent='✅ Liberado! '+n+' itens públicos carregados.';go('home');});}
 function activate(){
@@ -198,7 +206,7 @@ function activate(){
   var d={};try{d=JSON.parse(t);}catch(e){}
   if(s>=200&&s<300&&(d.ok||d.valid||d.success)){unlocked=true;saveSession();
    var pl=d.playlistUrl||d.m3uUrl||cfg.playlistUrl||'https://iptv-org.github.io/iptv/countries/br.m3u';
-   xhr('GET',pl,null,function(s2,t2){if(s2>=200&&s2<300)items=parse(t2);
+   xhr('GET',pl,null,function(s2,t2){if(s2>=200&&s2<300)items=separate(parse(t2));
     $('st').textContent='✅ Liberado'+(d.expiresAt?' até '+new Date(d.expiresAt).toLocaleDateString('pt-BR'):'');go('home');});}
   else $('st').textContent=d.error||d.message||'Código inválido, expirado ou revogado.';});}
 function play(u,name){$('st').textContent='▶ '+name;var v=$('v');v.style.display='block';
