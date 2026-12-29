@@ -470,7 +470,7 @@ body.tv-mode .nav:focus,body.tv-mode .chip:focus,body.tv-mode button:focus{outli
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix22-tcl-sem-bolinha</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix23-tcl-setas-ok</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="pluto">Pluto TV</button><button data-v="samsung">Samsung TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -966,15 +966,17 @@ function tvBack(){
 document.addEventListener('focusin',function(e){
  var el=e.target;
  if(el&&el.className&&String(el.className).indexOf('card')>-1&&el.getAttribute('data-u'))lastCardKey=tvFocusKey(el);});
-window.addEventListener('keydown',function(e){
- var key=e.key||'',code=e.keyCode||e.which||0,el=document.activeElement;
+var __lastKeyDown=0,__lastKeyCode=0;
+function tvKey(e){
+ var key=e.key||e.code||'',code=e.keyCode||e.which||0,el=document.activeElement;
+ try{var rh=$('remotehint');if(rh)rh.textContent='Controle: '+(key||'?')+' ('+code+') · setas mover · OK abrir · Voltar fechar';}catch(err){}
  var isBack=(key==='Escape'||key==='BrowserBack'||key==='GoBack'||key==='Back'||code===461||code===10009||code===27||code===4);
  var isBackspace=(key==='Backspace'||code===8);
  var dir=(key==='ArrowLeft'||key==='Left'||code===37||code===21)?'left':(key==='ArrowRight'||key==='Right'||code===39||code===22)?'right':(key==='ArrowUp'||key==='Up'||code===38||code===19)?'up':(key==='ArrowDown'||key==='Down'||code===40||code===20)?'down':'';
- var isOK=(key==='Enter'||key==='Select'||key==='OK'||code===13||code===23);
+ var isOK=(key==='Enter'||key==='NumpadEnter'||key==='Select'||key==='OK'||key==='Accept'||code===13||code===23||code===66||code===96||code===29443);
  var chUp=(key==='ChannelUp'||key==='PageUp'||key==='MediaTrackNext'||code===427||code===33);
  var chDown=(key==='ChannelDown'||key==='PageDown'||key==='MediaTrackPrevious'||code===428||code===34);
- var playPause=(key==='MediaPlayPause'||key==='MediaPlay'||key==='MediaPause'||code===179||code===415||code===19);
+ var playPause=(key==='MediaPlayPause'||key==='MediaPlay'||key==='MediaPause'||code===179||code===415||code===85);
  var tag=el?String(el.tagName||'').toUpperCase():'';
  var inInput=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT');
  if(chUp||chDown){e.preventDefault();tvOn();switchChannel(chUp?1:-1);return;}
@@ -998,7 +1000,17 @@ window.addEventListener('keydown',function(e){
   if(!el||el===document.body){e.preventDefault();var f2=tvFirstContent()||document.querySelector('.side .nav.on');tvFocusEl(f2);return;}
   var cn=String(el.className||'');
   if(cn.indexOf('card')>-1){e.preventDefault();lastCardKey=tvFocusKey(el);el.click();return;}
-  if(tag==='BUTTON'||tag==='A'){e.preventDefault();el.click();return;}}},true);
+  if(tag==='BUTTON'||tag==='A'){e.preventDefault();el.click();return;}}}
+window.addEventListener('keydown',function(e){__lastKeyDown=Date.now();__lastKeyCode=e.keyCode||e.which||0;tvKey(e);},true);
+window.addEventListener('keyup',function(e){var c=e.keyCode||e.which||0;if(Date.now()-__lastKeyDown>350||c!==__lastKeyCode)tvKey(e);},true);
+/* bolinha do navegador TCL: foco segue o ponteiro, OK clica no item focado */
+var __ptrBusy=false;
+function tvPointer(e){if(__ptrBusy)return;__ptrBusy=true;requestAnimationFrame(function(){__ptrBusy=false;
+ var x=e.clientX,y=e.clientY;if(x==null)return;var t=document.elementFromPoint(x,y);if(!t||!t.closest)return;
+ var f=t.closest('.card,.nav,.chip,.play,.gamebtn,#pbar button,#pbar a,.topnav button');
+ if(f&&document.activeElement!==f){tvOn();try{f.focus({preventScroll:true});}catch(err){}}});}
+window.addEventListener('mousemove',tvPointer,{passive:true});
+window.addEventListener('pointermove',tvPointer,{passive:true});
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 if($('pclose'))$('pclose').onclick=closePlayer;
@@ -1006,7 +1018,7 @@ if($('pprev'))$('pprev').onclick=function(){switchChannel(-1);};
 if($('pnext'))$('pnext').onclick=function(){switchChannel(1);};
 if($('pfull'))$('pfull').onclick=function(){var v=$('v');try{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();}catch(e){}};
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix22-tcl-sem-bolinha';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix23-tcl-setas-ok';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 if(window.__tvMode){var tvBoot=function(){var n=document.querySelector('.side .nav.on')||document.querySelector('.side .nav');if(n&&(!document.activeElement||document.activeElement===document.body))tvFocusEl(n,true);};setTimeout(tvBoot,50);setTimeout(tvBoot,400);setTimeout(tvBoot,1200);document.addEventListener('click',function(){tvOn();},true);}
 </script></body></html>
