@@ -71,13 +71,14 @@ video{width:calc(100% - 8vw);max-height:62vh;background:#000;margin:86px 4vw 0;d
  <button class="nav" data-v="canais"><span class="ic">📺</span><span class="lbl">Canais TV</span></button>
  <button class="nav" data-v="filmes"><span class="ic">🎬</span><span class="lbl">Filmes</span></button>
  <button class="nav" data-v="series"><span class="ic">🍿</span><span class="lbl">Séries</span></button>
+ <button class="nav" data-v="desenhos"><span class="ic">🎨</span><span class="lbl">Desenhos</span></button>
  <button class="nav" data-v="fav"><span class="ic">★</span><span class="lbl">Favorites</span></button>
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
 </nav>
 <div class="main">
- <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
+ <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
  <p id="st"></p>
  <video id="v" controls playsinline></video>
  <div id="view"></div>
@@ -108,7 +109,7 @@ function parse(t,force,forceGenre){var out=[],m=null,lines=t.split(/\r?\n/),i,l;
  for(i=0;i<lines.length;i++){l=lines[i].trim();
   if(l.indexOf('#EXTINF')===0){var nm=l.match(/,(.*)$/),lg=l.match(/tvg-logo="([^"]*)"/),gr=l.match(/group-title="([^"]*)"/);
    m={name:(nm?nm[1].trim():'Canal')||'Canal',logo:lg?lg[1]:'',group:gr?gr[1]:'Geral'};}
-  else if(l&&l.charAt(0)!=='#'&&m){m.url=l;m.grade=classify(m);if(forceGenre&&m.grade!=='canais')m.genre=forceGenre;if(m.grade==='filmes'||m.grade==='series')m.group=genreOf(m);if(/pluto/i.test(m.logo+' '+m.url))m.group=(m.group==='Geral'?'FAST Grátis':m.group+' · FAST');out.push(m);m=null;}}return out;}
+  else if(l&&l.charAt(0)!=='#'&&m){m.url=l;m.grade=classify(m);if(force==='desenhos')m.grade='desenhos';if(forceGenre&&m.grade!=='canais')m.genre=forceGenre;if(m.grade==='filmes'||m.grade==='series')m.group=genreOf(m);if(/pluto/i.test(m.logo+' '+m.url))m.group=(m.group==='Geral'?'FAST Grátis':m.group+' · FAST');out.push(m);m=null;}}return out;}
 var SAMPLE=[
  {name:'Adrenalina Pura',group:'Ação',grade:'filmes',logo:'',url:''},{name:'Noite de Comédia',group:'Comédia',grade:'filmes',logo:'',url:''},
  {name:'Coração Valente',group:'Drama',grade:'filmes',logo:'',url:''},{name:'Mistério da Meia-Noite',group:'Terror',grade:'filmes',logo:'',url:''},
@@ -152,7 +153,7 @@ function heroHtml(){var hs=heroItems();if(!hs.length)return '<div class="hero"><
  for(var i=0;i<hs.length;i++)h+='<button data-h="'+i+'" class="'+(i===heroIdx%hs.length?'on':'')+'"></button>';
  return h+'</div></div>';}
 function render(){
- var titles={home:'Home',canais:'Canais TV',filmes:'Filmes',series:'Séries',fav:'Favorites',settings:'Settings',login:'Login'};
+ var titles={home:'Home',canais:'Canais TV',filmes:'Filmes',series:'Séries',desenhos:'Desenhos',fav:'Favorites',settings:'Settings',login:'Login'};
  $('ttl').textContent=titles[view];var h='';
  if(view==='home'){
   var qv=$('q').value;
@@ -161,9 +162,10 @@ function render(){
   +(qv?'':rowsByCat(byGrade('canais'),false,30)+rowsByCat(byGrade('filmes'),true,30)+rowsByCat(byGrade('series'),true,30))
   +rowHtml('🎬 Filmes',byGrade('filmes').length+' filmes',filt(byGrade('filmes')).slice(0,40),true)
   +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,40),true)
+  +rowHtml('🎨 Desenhos',byGrade('desenhos').length+' desenhos',filt(byGrade('desenhos')).slice(0,40),true)
   +(byGrade('fav').length?rowHtml('★ Minha lista',byGrade('fav').length+' favoritos',byGrade('fav'),false):'')
   +'</div>';
- }else if(view==='canais'||view==='filmes'||view==='series'||view==='fav'){
+ }else if(view==='canais'||view==='filmes'||view==='series'||view==='desenhos'||view==='fav'){
   var g=view,list=byGrade(g);
   h='<div class="page"><h3 class="sec">'+titles[g]+'</h3><p class="sub">'+list.length+' itens • toque numa capa para assistir</p></div>'+chips(list);
   if(!cat&&!$('q').value){h+='<div class="rows" style="margin-top:0">'+rowHtml('Em alta em '+titles[g],list.length+' títulos',list.slice(0,40),g!=='canais')+rowsByCat(list,g!=='canais',40)+'</div>';}
@@ -210,14 +212,30 @@ function bind(){
    else $('st').textContent='Não abriu a playlist (HTTP '+s+').';});};}
 function sha256(ascii){function rr(v,a){return (v>>>a)|(v<<(32-a));}var mp=Math.pow,mw=mp(2,32),i,j,result='';var words=[],abl=ascii.length*8;var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[];var pc=k.length,isC={};for(var cand=2;pc<64;cand++){if(!isC[cand]){for(i=0;i<313;i+=cand)isC[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0;}}ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return '';words[i>>2]|=j<<((3-i)%4)*8;}words[words.length]=(abl/mw)|0;words[words.length]=abl;for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;}for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?'0':'')+b.toString(16);}}return result;}
 var CODE_HASH='6fb6d9829e3f4e49574aae62a27f9566535645c05ed452dc6cc9104a3ce1fe0a';
-var PUB=[['https://iptv-org.github.io/iptv/countries/br.m3u','canais'],['https://iptv-org.github.io/iptv/categories/movies.m3u','filmes'],['https://iptv-org.github.io/iptv/categories/series.m3u','series'],['https://iptv-org.github.io/iptv/categories/animation.m3u','filmes','Desenho'],['https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8','canais']];
+var PUB=[['https://iptv-org.github.io/iptv/countries/br.m3u','canais'],['https://iptv-org.github.io/iptv/categories/movies.m3u','filmes'],['https://iptv-org.github.io/iptv/categories/series.m3u','series'],['https://iptv-org.github.io/iptv/categories/animation.m3u','desenhos','Desenho'],['https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8','canais']];
+var PINNED=[
+ {name:'SBT Nacional',group:'Aberta · Verificado',grade:'canais',logo:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/SBT_logo.svg/512px-SBT_logo.svg.png',url:'https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8'},
+ {name:'Record SP',group:'Aberta · Verificado',grade:'canais',logo:'',url:'https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8'},
+ {name:'RedeTV! Paraná',group:'Aberta · Verificado',grade:'canais',logo:'',url:'https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8'},
+ {name:'TV Cultura Fast',group:'Aberta · Verificado',grade:'canais',logo:'',url:'https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8'},
+ {name:'Record News · Pluto TV',group:'FAST Grátis · Verificado',grade:'canais',logo:'',url:'https://jmp2.uk/plu-6102e04e9ab1db0007a980a1.m3u8'}];
 function separate(list){var out=[],seen={};
- list.forEach(function(c){if(seen[c.url])return;seen[c.url]=1;out.push(c);});
+ PINNED.concat(list).forEach(function(c){if(!c.url||seen[c.url])return;
+  if(/:\/\/\d+\.\d+\.\d+\.\d+/.test(c.url)||/token=/.test(c.url))return;
+  seen[c.url]=1;out.push(c);});
  return out;}
+function loadArchive(out,done){
+ var qs=[['feature_films','filmes'],['animationandcartoons','desenhos'],['classic_tv','series']],left=0;
+ qs.forEach(function(q){[1930,1940,1950,1960].forEach(function(dec){left++;
+  var u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:'+q[0]+' AND licenseurl:(*publicdomain*) AND year:['+dec+' TO '+(dec+9)+']')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=12&sort[]=downloads+desc&output=json';
+  xhr('GET',u,null,function(st,t){try{var d=JSON.parse(t).response.docs;
+   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Canais Antigos · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});
+  }catch(e){} if(--left===0)done();});});});
+ if(!left)done();}
 function loadPublic(done){var left=PUB.length,out=[];
  PUB.forEach(function(src){xhr('GET',src[0],null,function(s,t){
   if(s>=200&&s<300){parse(t,src[1],src[2]).forEach(function(c){out.push(c);});}
-  if(--left===0){items=separate(out);render();if(done)done(items.length);}});});}
+  if(--left===0){loadArchive(out,function(){items=separate(out);render();if(done)done(items.length);});}});});}
 function unlock(){unlocked=true;saveSession();
  loadPublic(function(n){$('st').textContent='✅ Liberado! '+n+' itens públicos carregados.';go('home');});}
 function activate(){
@@ -234,11 +252,23 @@ function activate(){
    xhr('GET',pl,null,function(s2,t2){if(s2>=200&&s2<300)items=separate(parse(t2));
     $('st').textContent='✅ Liberado'+(d.expiresAt?' até '+new Date(d.expiresAt).toLocaleDateString('pt-BR'):'');go('home');});}
   else $('st').textContent=d.error||d.message||'Código inválido, expirado ou revogado.';});}
-function play(u,name){$('st').textContent='▶ '+name;var v=$('v');v.style.display='block';
+function play(u,name){
+ if(u.indexOf('archive:')===0){$('st').textContent='Carregando do Archive.org...';
+  xhr('GET','https://archive.org/metadata/'+u.slice(8),null,function(st,t){
+   try{var d=JSON.parse(t),f=(d.files||[]).filter(function(x){return /\.mp4$/i.test(x.name);});
+    f.sort(function(a,b){return (+a.size||0)-(+b.size||0);});
+    var pick=f.filter(function(x){return /512kb/i.test(x.name);})[0]||f[0];
+    if(pick){play('https://archive.org/download/'+u.slice(8)+'/'+encodeURIComponent(pick.name),name);return;}
+   }catch(e){}
+   $('st').textContent='Não achei vídeo tocável desse item no Archive.org.';});
+  return;}
+ $('st').textContent='▶ '+name;var v=$('v');v.style.display='block';
  if(hls){hls.destroy();hls=null;}
  if(u.indexOf('.m3u8')>-1&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);
-  hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});}
+  hls.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});
+  hls.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal){if(hls){hls.destroy();hls=null;}v.src=u;v.play();$('st').textContent='Tentando outro modo de reprodução: '+name;}});}
  else{v.src=u;v.play();}
+ v.onerror=function(){$('st').textContent='Esse canal não respondeu agora. Tente outro da lista.';};
  window.scrollTo(0,0);}
 function go(v){view=v;cat='';var n=document.querySelectorAll('.nav'),i;
  for(i=0;i<n.length;i++)n[i].className='nav'+(n[i].getAttribute('data-v')==='login'?' loginbtn':'')+(n[i].getAttribute('data-v')===v?' on':'');
