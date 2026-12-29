@@ -229,7 +229,7 @@ function loadArchive(out,done){
  qs.forEach(function(q){[1930,1940,1950,1960].forEach(function(dec){left++;
   var u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:'+q[0]+' AND licenseurl:(*publicdomain*) AND year:['+dec+' TO '+(dec+9)+']')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=12&sort[]=downloads+desc&output=json';
   xhr('GET',u,null,function(st,t){try{var d=JSON.parse(t).response.docs;
-   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Canais Antigos · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});
+   d.forEach(function(x){out.push({name:x.title||x.identifier,group:'Conteúdo Antigo · Anos '+dec,grade:q[1],logo:'https://archive.org/services/img/'+x.identifier,url:'archive:'+x.identifier});});
   }catch(e){} if(--left===0)done();});});});
  if(!left)done();}
 function loadPublic(done){var left=PUB.length,out=[];
