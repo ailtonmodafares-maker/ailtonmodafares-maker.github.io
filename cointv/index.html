@@ -130,6 +130,25 @@ h3.sec{color:#fff!important;font-size:20px!important}
 .loginbtn:hover{background:#0088bb!important;color:#fff!important}
 #st{background:#00a8e1!important;color:#fff!important}
 .ver{color:#00a8e1!important}
+
+/* fix5: nomes lateral sempre visiveis, sem nomes no topo */
+.topnav{display:none!important}
+.side{width:190px!important}
+.side .lbl{display:block!important;opacity:1!important;visibility:visible!important;font-size:14px!important;white-space:normal!important;line-height:1.2!important}
+.logo span{display:block!important;opacity:1!important;visibility:visible!important}
+.main{margin-left:190px!important}.top{left:190px!important}
+.nav{gap:10px!important;padding:11px 10px!important}
+@media(max-width:760px){
+ .side{width:132px!important;padding:12px 6px!important}
+ .side:hover{width:132px!important}
+ .side .lbl{display:block!important;opacity:1!important;font-size:12px!important}
+ .logo span{display:block!important;opacity:1!important;font-size:16px!important}
+ .coin{flex-basis:34px!important;width:34px!important;height:34px!important;font-size:20px!important}
+ .main{margin-left:132px!important}.top{left:132px!important}
+ .nav{gap:7px!important;padding:10px 6px!important}
+ .nav .ic{font-size:17px!important;width:20px!important;flex-basis:20px!important}
+ .ver{font-size:10px!important}
+}
 </style></head><body>
 <nav class="side">
  <div class="logo"><div class="coin" aria-label="Moeda de ouro CoinTV">C</div><span>Coin<i>TV</i></span></div>
@@ -144,7 +163,7 @@ h3.sec{color:#fff!important;font-size:20px!important}
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix4-jogos</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix5-lateral</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -374,6 +393,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix4-jogos';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix5-lateral';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
