@@ -72,11 +72,11 @@ function xhr(m,u,b,cb){var x=new XMLHttpRequest();x.open(m,u,true);if(b)x.setReq
 function classify(c){var s=(c.group+' '+c.name+' '+c.url).toLowerCase();
  if(/s\d{1,2}e\d{1,3}|\/series\/|série|serie/.test(s))return 'series';
  if(/\/movie\/|filme|movie|vod/.test(s))return 'filmes';return 'canais';}
-function parse(t){var out=[],m=null,lines=t.split(/\r?\n/),i,l;
+function parse(t,force){var out=[],m=null,lines=t.split(/\r?\n/),i,l;
  for(i=0;i<lines.length;i++){l=lines[i].trim();
   if(l.indexOf('#EXTINF')===0){var nm=l.match(/,(.*)$/),lg=l.match(/tvg-logo="([^"]*)"/),gr=l.match(/group-title="([^"]*)"/);
    m={name:(nm?nm[1].trim():'Canal')||'Canal',logo:lg?lg[1]:'',group:gr?gr[1]:'Geral'};}
-  else if(l&&l.charAt(0)!=='#'&&m){m.url=l;m.grade=classify(m);out.push(m);m=null;}}return out;}
+  else if(l&&l.charAt(0)!=='#'&&m){m.url=l;m.grade=force||classify(m);if(/pluto/i.test(m.logo+' '+m.url))m.group=(m.group==='Geral'?'FAST Grátis':m.group+' · FAST');out.push(m);m=null;}}return out;}
 var SAMPLE=[
  {name:'Adrenalina Pura',group:'Ação',grade:'filmes',logo:'',url:''},{name:'Noite de Comédia',group:'Comédia',grade:'filmes',logo:'',url:''},
  {name:'Coração Valente',group:'Drama',grade:'filmes',logo:'',url:''},{name:'Mistério da Meia-Noite',group:'Terror',grade:'filmes',logo:'',url:''},
@@ -84,7 +84,7 @@ var SAMPLE=[
  {name:'Cidade em Chamas',group:'Ação',grade:'series',logo:'',url:''},{name:'Família Maluca',group:'Comédia',grade:'series',logo:'',url:''},
  {name:'Segredos do Bairro',group:'Novelas',grade:'series',logo:'',url:''},{name:'Detetive Noturno',group:'Suspense',grade:'series',logo:'',url:''},
  {name:'Planeta Selvagem',group:'Documentário',grade:'series',logo:'',url:''},{name:'Turma da Escola',group:'Infantil',grade:'series',logo:'',url:''}];
-function all(){return items.concat(SAMPLE);}
+function all(){var r=items.slice(),g;['filmes','series'].forEach(function(g){if(!r.some(function(c){return c.grade===g;}))r=r.concat(SAMPLE.filter(function(c){return c.grade===g;}));});return r;}
 function byGrade(g){return all().filter(function(c){return g==='fav'?favs.indexOf(c.url)>-1&&c.url:c.grade===g;});}
 function card(c,poster){
  var fav=favs.indexOf(c.url)>-1;
@@ -124,11 +124,11 @@ function render(){
   +'<h3 class="sec">🍿 Grade 3 · Séries</h3><p class="sub">Capas de séries por categoria</p>'+gridHtml(filt(byGrade('series')).slice(0,12),true);
  }else if(view==='canais'||view==='filmes'||view==='series'||view==='fav'){
   var g=view,list=byGrade(g);
-  h='<h3 class="sec">'+titles[g]+'</h3><p class="sub">'+list.length+' itens • toque numa capa para assistir</p>'+chips(list)+gridHtml(filt(list),g!=='canais');
+  h='<h3 class="sec">'+titles[g]+'</h3><p class="sub">'+list.length+' itens • toque numa capa para assistir</p>'+chips(list)+gridHtml(filt(list).slice(0,300),g!=='canais');
  }else if(view==='settings'){
   h='<div class="panel"><h3 class="sec">⚙️ Settings</h3><p class="sub">Servidores e playlist M3U própria (autorizada).</p>'
   +'<input id="m3u" placeholder="URL da sua playlist M3U" style="letter-spacing:0;text-align:left;font-size:15px">'
-  +'<button class="go" id="loadm3u">Carregar playlist</button><p class="sub" style="margin-top:14px">Canais públicos: iptv-org Brasil. Acesso com código do painel em Login.</p></div>';
+  +'<button class="go" id="loadm3u">Carregar playlist</button><p class="sub" style="margin-top:14px">Listas públicas: iptv-org Brasil (Grade 1), Movies (Grade 2), Series (Grade 3) e Free-TV. Inclui FAST grátis tipo Pluto TV quando público. Sem Telecine/pago. Acesso com código do painel em Login.</p></div>';
  }else if(view==='login'){
   h='<div class="panel"><h3 class="sec">➜ Login CoinTV</h3><p class="sub">Digite o código de 16 dígitos gerado no painel admin Coin Games TV.</p>'
   +'<input id="code" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="one-time-code">'
@@ -165,10 +165,13 @@ function bind(){
    else $('st').textContent='Não abriu a playlist (HTTP '+s+').';});};}
 function sha256(ascii){function rr(v,a){return (v>>>a)|(v<<(32-a));}var mp=Math.pow,mw=mp(2,32),i,j,result='';var words=[],abl=ascii.length*8;var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[];var pc=k.length,isC={};for(var cand=2;pc<64;cand++){if(!isC[cand]){for(i=0;i<313;i+=cand)isC[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0;}}ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return '';words[i>>2]|=j<<((3-i)%4)*8;}words[words.length]=(abl/mw)|0;words[words.length]=abl;for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;}for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?'0':'')+b.toString(16);}}return result;}
 var CODE_HASH='6fb6d9829e3f4e49574aae62a27f9566535645c05ed452dc6cc9104a3ce1fe0a';
+var PUB=[['https://iptv-org.github.io/iptv/countries/br.m3u','canais'],['https://iptv-org.github.io/iptv/categories/movies.m3u','filmes'],['https://iptv-org.github.io/iptv/categories/series.m3u','series'],['https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8','canais']];
+function loadPublic(done){var left=PUB.length,seen={},out=[];
+ PUB.forEach(function(src){xhr('GET',src[0],null,function(s,t){
+  if(s>=200&&s<300){parse(t,src[1]).forEach(function(c){if(!seen[c.url]){seen[c.url]=1;out.push(c);}});}
+  if(--left===0){items=out;render();if(done)done(out.length);}});});}
 function unlock(){unlocked=true;try{localStorage.setItem('cointv_unlocked','1');}catch(e){}
- xhr('GET','https://iptv-org.github.io/iptv/countries/br.m3u',null,function(s,t){
-  if(s>=200&&s<300)items=parse(t);
-  $('st').textContent='✅ Liberado! Canais públicos carregados.';go('home');});}
+ loadPublic(function(n){$('st').textContent='✅ Liberado! '+n+' itens públicos carregados.';go('home');});}
 function activate(){
  var code=$('code').value.replace(/\D/g,'');
  if(code.length!==16){$('st').textContent='Digite os 16 dígitos do código.';return;}
@@ -196,6 +199,5 @@ var navs=document.querySelectorAll('.nav'),i;
 for(i=0;i<navs.length;i++)(function(b){b.onclick=function(){go(b.getAttribute('data-v'));};})(navs[i]);
 $('q').oninput=render;
 render();
-xhr('GET','https://iptv-org.github.io/iptv/countries/br.m3u',null,function(s,t){
- if(s>=200&&s<300){items=parse(t);render();}});
+loadPublic();
 </script></body></html>
