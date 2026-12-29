@@ -423,7 +423,7 @@ video{border:1px solid var(--u-line)!important;box-shadow:0 24px 54px rgba(0,0,0
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix16-capas</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix17-pluto-desenhos-filmes</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="pluto">Pluto TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -468,7 +468,14 @@ var SAMPLE=[
 function all(){return items.slice();}
 function byGrade(g){return all().filter(function(c){return g==='fav'?favs.indexOf(c.url)>-1&&c.url:c.grade===g;});}
 function isPluto(c){return /pluto|jmp2\.uk\/plu-/i.test((c.name||'')+' '+(c.logo||'')+' '+(c.url||'')+' '+(c.group||''));}
-function plutoItems(){return byGrade('canais').filter(isPluto);}
+function plutoItems(){return all().filter(isPluto);}
+/* fix17: dentro da Pluto, separar desenhos/filmes/series pelo grupo da lista publica; canal de desenho/filme continua canal, so organizado na aba Pluto */
+function plutoCat(c){var g=(c.group||'').toLowerCase(),n=(c.name||'').toLowerCase(),t=g+' '+n;
+ if(/animation|animação|desenho|cartoon|anime|kids|infantil|children/.test(t))return '🎨 Desenhos Pluto';
+ if(/movies|movie|filmes|filme|cinema|vod/.test(g)||/\bfilmes?\b|^cine /.test(n))return '🎬 Filmes Pluto';
+ if(/series|séries|serie|novela/.test(t))return '🍿 Séries Pluto';
+ return '📺 Canais Pluto';}
+function plutoByCat(catName){return plutoItems().filter(function(c){return plutoCat(c)===catName;});}
 function antigoItems(){return all().filter(function(c){return (c.group||'').indexOf('Conteúdo Antigo')===0;});}
 function logoUrl(c){var u=String(c.logo||'').trim();if(!/^(https?:|data:image\/)/i.test(u))return '';return u;}
 function imgTag(c,cls){var u=logoUrl(c);if(!u)return '';var alt=u.replace(/^http:\/\//i,'https://');
@@ -485,11 +492,11 @@ function card(c,poster){
  +(poster?'':'<span class="badge">AO VIVO</span>')
  +(c.url?'<button class="fav'+(fav?' on':'')+'" data-f="'+encodeURIComponent(c.url)+'">★</button>':'')
  +'<div class="cover" style="--cover-bg:'+grad(c.name)+'">'
- +'<span class="cover-art" aria-hidden="true"><i>'+(poster?genreIcon(c.group):(c.grade==='canais'?'📺':genreIcon(c.group)))+'</i>'+(poster?'':'<b>'+esc(initials(c.name))+'</b>')+'</span>'
+ +'<span class="cover-art" aria-hidden="true"><i>'+(isPluto(c)?plutoCat(c).split(' ')[0]:(poster?genreIcon(c.group):(c.grade==='canais'?'📺':genreIcon(c.group))))+'</i>'+(poster?'':'<b>'+esc(initials(c.name))+'</b>')+'</span>'
  +imgTag(c,'')
  +'</div>'
  +'<span class="hoverplay"><i>▶</i>Assistir</span>'
- +'<div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(c.group)+'</div></div>';}
+ +'<div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(isPluto(c)?plutoCat(c)+' · Pluto TV':c.group)+'</div></div>';}
 function chips(list){
  var cats=[],i;for(i=0;i<list.length;i++)if(cats.indexOf(list[i].group)<0)cats.push(list[i].group);
  cats.sort(function(a,b){var ga=GENRES.map(function(x){return x[0];}),ia=ga.indexOf(a),ib=ga.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});var h='<div class="chips"><button class="chip'+(!cat?' on':'')+'" data-c="">Todas</button>';
@@ -541,7 +548,7 @@ function render(){
   h=heroHtml()+'<div class="rows">'
   +rowHtml('📺 Canais TV ao vivo',byGrade('canais').length+' canais',filt(byGrade('canais')).slice(0,24),false)
   +(qv?'':rowsByCat(byGrade('canais'),false,16))
-   +(plutoItems().length?rowHtml('🪐 Pluto TV',plutoItems().length+' canais públicos Pluto',filt(plutoItems()).slice(0,24),false):'')
+    +(plutoItems().length?rowHtml('🪐 Pluto TV',plutoItems().length+' Pluto · '+plutoByCat('🎨 Desenhos Pluto').length+' desenhos · '+plutoByCat('🎬 Filmes Pluto').length+' filmes',filt(plutoByCat('🎨 Desenhos Pluto').concat(plutoByCat('🎬 Filmes Pluto'),plutoItems())).slice(0,24),false):'')
   +rowHtml('🎬 Filmes',byGrade('filmes').length+' filmes',filt(byGrade('filmes')).slice(0,24),true)
   +rowHtml('🍿 Séries',byGrade('series').length+' séries',filt(byGrade('series')).slice(0,24),true)
   +rowHtml('🎨 Desenhos',byGrade('desenhos').length+' desenhos · domínio público Archive.org',filt(byGrade('desenhos')).slice(0,24),true)
@@ -550,7 +557,14 @@ function render(){
   +(byGrade('fav').length?rowHtml('★ Minha lista',byGrade('fav').length+' favoritos',byGrade('fav'),false):'')
   +'</div>';
  }else if(view==='jogos'){h=gamesHtml();
- }else if(view==='canais'||view==='pluto'||view==='filmes'||view==='series'||view==='desenhos'||view==='antigo'||view==='fav'){
+ }else if(view==='pluto'){
+  var plist=plutoItems(),pcats=['🎨 Desenhos Pluto','🎬 Filmes Pluto','🍿 Séries Pluto','📺 Canais Pluto'],pq=$('q').value.toLowerCase();
+  h='<div class="page"><h3 class="sec">🪐 Pluto TV</h3><p class="sub">'+plist.length+' canais públicos Pluto · desenhos e filmes dentro da Pluto · toque numa capa para assistir</p></div>';
+  h+='<div class="chips"><button class="chip'+(!cat?' on':'')+'" data-c="">Todas</button>'+pcats.map(function(cn){var nn=plutoByCat(cn).length;return nn?'<button class="chip'+(cat===cn?' on':'')+'" data-c="'+esc(cn)+'">'+esc(cn)+' ('+nn+')</button>':'';}).join('')+'</div>';
+  if(!cat&&!pq){h+='<div class="rows" style="margin-top:0">'+pcats.map(function(cn){var l=plutoByCat(cn);return l.length?rowHtml(cn,l.length+' canais Pluto com capa',l.slice(0,24),false):'';}).join('')+'</div>';}
+  else{var pf=plist.filter(function(c){return (!cat||plutoCat(c)===cat)&&(!pq||(c.name+' '+plutoCat(c)+' '+c.group).toLowerCase().indexOf(pq)>-1);});
+   h+=gridHtml(pf.slice(0,240),false);}
+ }else if(view==='canais'||view==='filmes'||view==='series'||view==='desenhos'||view==='antigo'||view==='fav'){
   var g=view,list=g==='antigo'?antigoItems():(g==='pluto'?plutoItems():byGrade(g));
   h='<div class="page"><h3 class="sec">'+titles[g]+'</h3><p class="sub">'+list.length+' itens • toque numa capa para assistir</p></div>'+chips(list);
   if(!cat&&!$('q').value){h+='<div class="rows" style="margin-top:0">'+rowHtml('Em alta em '+titles[g],list.length+' títulos',list.slice(0,24),g!=='canais'&&g!=='pluto')+rowsByCat(list,g!=='canais'&&g!=='pluto',20)+'</div>';}
@@ -694,6 +708,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix16-capas';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix17-pluto-desenhos-filmes';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
