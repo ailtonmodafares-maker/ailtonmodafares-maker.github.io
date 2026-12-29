@@ -93,6 +93,43 @@ h3.sec{letter-spacing:-.2px}
 .card .cat{display:block!important;visibility:visible!important;opacity:1!important;color:#d4d4d8!important;background:#1c1c1c!important;font-size:13px!important;line-height:1.3!important;padding:0 11px 12px!important;min-height:18px!important;white-space:normal!important;overflow:visible!important;position:relative!important;z-index:5!important}
 .card .hoverplay{display:none!important}
 @media(max-width:760px){.card .name{font-size:16px!important;padding:10px 10px 3px!important}.card .cat{font-size:13px!important}}
+
+/* fix3: CoinTV estilo streaming azul escuro original, fileiras e nomes visiveis */
+body{background:#0f171e!important;color:#fff!important}
+.side{background:linear-gradient(180deg,#131a22,#0f171e)!important;border-right:1px solid #24313d!important}
+.main{background:#0f171e!important}
+.top{background:linear-gradient(180deg,rgba(19,26,34,.97),rgba(19,26,34,.82) 72%,transparent)!important}
+.top.scrolled{background:#131a22!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important}
+.nav{color:#d6dde3!important}.nav:hover{background:#1b2733!important;color:#fff!important}
+.nav.on{color:#fff!important;background:#1b2733!important;box-shadow:inset 3px 0 0 #00a8e1!important}
+.topnav button{color:#d6dde3!important}.topnav button:hover{color:#00a8e1!important}
+.searchbox{background:#131a22!important;border-color:#425364!important}
+.searchbox:focus-within{border-color:#00a8e1!important;box-shadow:0 0 0 2px rgba(0,168,225,.35)!important}
+.hero{background:#0f171e!important}
+.hero:before{background:linear-gradient(90deg,rgba(15,23,30,.96) 0,rgba(15,23,30,.62) 48%,transparent 80%),linear-gradient(0deg,#0f171e 2%,transparent 44%)!important}
+.hero .tag{color:#00a8e1!important}
+.play{background:#00a8e1!important;color:#fff!important;border-radius:8px!important}
+.play:hover{background:#0088bb!important;color:#fff!important}
+.dots button.on{background:#00a8e1!important}
+.rows{background:#0f171e!important}
+h3.sec{color:#fff!important;font-size:20px!important}
+.sub{color:#9fb0bc!important}
+.explore{color:#00a8e1!important}
+.chip{background:#1b2733!important;border-color:#334556!important;color:#d6dde3!important}
+.chip.on{background:#00a8e1!important;border-color:#00a8e1!important;color:#fff!important}
+.card{background:#1b2733!important;border:1px solid #24313d!important;border-radius:8px!important}
+.card:hover,.card:focus-visible{box-shadow:0 0 0 2px #00a8e1,0 18px 42px rgba(0,0,0,.7)!important}
+.card .name{background:#1b2733!important;color:#fff!important;display:block!important;visibility:visible!important;opacity:1!important;font-size:16px!important;font-weight:800!important}
+.card .cat{background:#1b2733!important;color:#b7c4ce!important;display:block!important;visibility:visible!important;opacity:1!important}
+.badge{background:#00a8e1!important}
+.fav.on{color:#00a8e1!important;border-color:#00a8e1!important}
+.rowbtn{background:linear-gradient(90deg,rgba(15,23,30,.88),transparent)!important}
+.rowbtn.next{background:linear-gradient(270deg,rgba(15,23,30,.88),transparent)!important}
+.panel{background:#1b2733!important;border-color:#334556!important}
+.panel .go,.loginbtn{background:#00a8e1!important;color:#fff!important}
+.loginbtn:hover{background:#0088bb!important;color:#fff!important}
+#st{background:#00a8e1!important;color:#fff!important}
+.ver{color:#00a8e1!important}
 </style></head><body>
 <nav class="side">
  <div class="logo"><div class="coin" aria-label="Moeda de ouro CoinTV">C</div><span>Coin<i>TV</i></span></div>
@@ -106,7 +143,7 @@ h3.sec{letter-spacing:-.2px}
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix2</div>
+ <div class="ver" id="ver">CoinTV v29.12-fix3-prime</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -326,6 +363,6 @@ document.addEventListener('keydown',function(e){var el=document.activeElement;
 window.addEventListener('scroll',function(){var t=document.querySelector('.top');
  if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 items=PINNED.slice();render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix2';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix3-prime';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 </script></body></html>
