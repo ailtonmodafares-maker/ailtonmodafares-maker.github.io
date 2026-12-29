@@ -64,6 +64,27 @@ video{width:calc(100% - 8vw);max-height:62vh;background:#000;margin:86px 4vw 0;d
 .panel input{width:100%;padding:15px;border-radius:5px;border:1px solid #555;background:#141414;color:#fff;font-size:19px;letter-spacing:2px;text-align:center;margin:12px 0}
 .panel .go{width:100%;background:#f5c518;color:#000;border:0;padding:15px;border-radius:5px;font-weight:900;font-size:16px}
 @media(max-width:760px){.side{width:60px;padding:12px 6px}.side:hover{width:60px}.side .lbl,.logo span{display:none}.coin{flex-basis:42px;width:42px;height:42px}.main{margin-left:60px}.top{left:60px;padding:12px;flex-wrap:wrap}.top h1{display:none}.topnav{display:flex;order:3;width:100%;overflow-x:auto;white-space:nowrap;padding-bottom:2px}.searchbox{width:100%}.hero{min-height:68vh;padding:90px 20px 58px}.hero img{width:62vw;right:10px;top:42%}.hero p{font-size:15px}.rows{margin-top:-28px}.rowsec{padding-left:16px}.row{padding-right:16px}.card{flex-basis:210px}.cover{height:118px}.card.poster{flex-basis:142px}.poster .cover{height:213px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:10px 16px}.page{padding:76px 16px 0}video{width:calc(100% - 24px);margin:72px 12px 0}}
+
+/* CoinTV streaming original: capas e fileiras em tudo */
+.top.scrolled{background:rgba(10,10,10,.96);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rows{padding-bottom:10px}.rowsec{margin-bottom:2px}
+.row{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.card{scroll-snap-align:start;border-radius:8px;background:#181818;outline:none}
+.card:focus-visible{box-shadow:0 0 0 3px #f5c518,0 18px 42px rgba(0,0,0,.75)}
+.row .card:first-child{transform-origin:left center}.row .card:last-child{transform-origin:right center}
+.card:hover,.card:focus-visible{transform:scale(1.08) translateY(-4px)}
+.cover{height:auto;aspect-ratio:16/9}
+.card.poster{flex-basis:184px}.poster .cover{height:auto;aspect-ratio:2/3}
+.grid{gap:14px 10px}.grid .card{width:100%}
+.grid .card.poster .cover{aspect-ratio:2/3}
+.card .hoverplay{position:absolute;inset:auto 0 0 0;z-index:3;display:flex;align-items:center;gap:8px;padding:34px 12px 12px;background:linear-gradient(0deg,rgba(0,0,0,.92),transparent);font-weight:800;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.card:hover .hoverplay,.card:focus-visible .hoverplay{opacity:1;transform:none}
+.card .hoverplay i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#000;font-style:normal;font-size:15px}
+.rowbtn{width:54px;background:linear-gradient(90deg,rgba(0,0,0,.72),transparent);font-size:42px}
+.rowbtn.next{background:linear-gradient(270deg,rgba(0,0,0,.72),transparent)}
+.rowbtn:focus-visible{opacity:1;outline:2px solid #f5c518}
+h3.sec{letter-spacing:-.2px}
+@media(max-width:760px){.card{flex-basis:72vw;max-width:280px}.card.poster{flex-basis:42vw;max-width:170px}.cover{height:auto}.poster .cover{height:auto}.rowbtn{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 </style></head><body>
 <nav class="side">
  <div class="logo"><div class="coin" aria-label="Moeda de ouro CoinTV">C</div><span>Coin<i>TV</i></span></div>
@@ -130,13 +151,14 @@ function imgErr(el){var alt=el.getAttribute('data-alt');
 function imgOk(el){if(!el.naturalWidth||!el.naturalHeight)imgErr(el);}
 function card(c,poster){
  var fav=favs.indexOf(c.url)>-1;
- return '<div class="card'+(poster?' poster':'')+'" data-u="'+encodeURIComponent(c.url)+'" data-n="'+esc(c.name)+'">'
+ return '<div class="card'+(poster?' poster':'')+'" tabindex="0" role="button" aria-label="Assistir '+esc(c.name)+'" data-u="'+encodeURIComponent(c.url)+'" data-n="'+esc(c.name)+'">'
  +(poster?'':'<span class="badge">AO VIVO</span>')
  +(c.url?'<button class="fav'+(fav?' on':'')+'" data-f="'+encodeURIComponent(c.url)+'">★</button>':'')
  +'<div class="cover" style="background:'+grad(c.name)+'">'
  +'<span class="cover-art" aria-hidden="true">'+(poster?genreIcon(c.group):(c.grade==='canais'?'📺':genreIcon(c.group)))+'</span>'
  +imgTag(c,'')
  +'</div>'
+ +'<span class="hoverplay"><i>▶</i>Assistir</span>'
  +'<div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(c.group)+'</div></div>';}
 function chips(list){
  var cats=[],i;for(i=0;i<list.length;i++)if(cats.indexOf(list[i].group)<0)cats.push(list[i].group);
@@ -286,6 +308,10 @@ function go(v){view=v;cat='';var n=document.querySelectorAll('.nav'),i;
 var navs=document.querySelectorAll('.nav,.topnav button'),i;
 for(i=0;i<navs.length;i++)(function(b){b.onclick=function(){go(b.getAttribute('data-v'));};})(navs[i]);
 $('q').oninput=render;
+document.addEventListener('keydown',function(e){var el=document.activeElement;
+ if(el&&el.className&&String(el.className).indexOf('card')>-1&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click();}});
+window.addEventListener('scroll',function(){var t=document.querySelector('.top');
+ if(t)t.className='top'+(window.pageYOffset>24?' scrolled':'');},{passive:true});
 render();
 loadPublic();
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
