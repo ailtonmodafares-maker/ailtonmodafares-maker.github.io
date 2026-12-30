@@ -471,7 +471,7 @@ body.tv-mode .nav:focus,body.tv-mode .chip:focus,body.tv-mode button:focus{outli
  <div class="sp"></div>
  <button class="nav" data-v="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
  <button class="nav loginbtn" data-v="login"><span class="ic">➜</span><span class="lbl">Login</span></button>
- <div class="ver" id="ver">CoinTV v29.12-fix24-comedia</div>
+ <div class="ver" id="ver">CoinTV v30.12-fix25-arcade-livre</div>
 </nav>
 <div class="main">
  <div class="top"><h1 id="ttl">Home</h1><div class="topnav"><button data-v="home">Início</button><button data-v="canais">Canais TV</button><button data-v="pluto">Pluto TV</button><button data-v="samsung">Samsung TV</button><button data-v="filmes">Filmes</button><button data-v="series">Séries</button><button data-v="desenhos">Desenhos</button><button data-v="antigo">Conteúdo Antigo</button><button data-v="jogos">Jogos</button><button data-v="fav">Minha lista</button></div><div class="searchbox"><button class="searchbtn" id="qbtn" aria-label="Pesquisar" title="Pesquisar">🔍</button><input class="search" id="q" placeholder="Pesquisar títulos, canais..." aria-label="Pesquisar"></div></div>
@@ -590,23 +590,27 @@ function heroHtml(){var hs=heroItems();if(!hs.length)return '<div class="hero"><
 
 var GAMES=[
  {name:'Futebol Retrô 98',group:'Jogo do Ailton · CoinGames',grade:'jogos',logo:'',url:'https://muse.ai/s/futebol-retro-ps1-original-xkl6x0xmxn7xwxtxha/DfkTcTu7_ILjV5pth50kIMq85U5hw_Q3w3iBIwPKbN0',icon:'⚽'},
+ {name:'Arcade Livre',group:'Arcade grátis · Open source MIT/CC0',grade:'jogos',logo:'',url:'https://openwebarcade.com/collections/fast-arcade-games',icon:'🕹️',external:true},
  {name:'2048',group:'Grátis · Open source MIT',grade:'jogos',logo:'',url:'https://gabrielecirulli.github.io/2048/',icon:'🔢'},
  {name:'Hextris',group:'Grátis · Open source',grade:'jogos',logo:'',url:'https://hextris.io/',icon:'⬡'},
  {name:'Clumsy Bird',group:'Grátis · Open source',grade:'jogos',logo:'',url:'https://ellisonleao.github.io/clumsy-bird/',icon:'🐤'}];
 var currentGame=-1;
-function gameCard(c,i){return '<button type="button" class="card gamecard" data-game="'+i+'"><div class="cover" style="--cover-bg:'+grad(c.name)+'"><span class="cover-art"><i>'+c.icon+'</i></span></div><div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(c.group)+' · tocar para jogar aqui</div></button>';}
+function gameCard(c,i){return '<button type="button" class="card gamecard" data-game="'+i+'"><div class="cover" style="--cover-bg:'+grad(c.name)+'"><span class="cover-art"><i>'+c.icon+'</i></span></div><div class="name">'+esc(c.name)+'</div><div class="cat">'+esc(c.group)+' · '+(c.external?'tocar para abrir fora':'tocar para jogar aqui')+'</div></button>';}
 function gamesHtml(){var player='';if(currentGame>=0&&GAMES[currentGame]){var g=GAMES[currentGame];
  player='<div class="gamewrap" id="gamewrap"><div class="gamebar"><h3>'+g.icon+' '+esc(g.name)+'</h3><span class="sp2"></span>'
- +'<button type="button" class="gamebtn" id="gamefull">⛶ Tela cheia</button>'
- +'<a class="gamebtn" href="'+esc(g.url)+'" target="_blank" rel="noopener">Abrir fora</a>'
+ +(g.external?'':'<button type="button" class="gamebtn" id="gamefull">⛶ Tela cheia</button>')
+ +'<a class="gamebtn" id="gameout" href="'+esc(g.url)+'" target="_blank" rel="noopener">Abrir fora</a>'
  +'<button type="button" class="gamebtn" id="gameclose">✕ Fechar</button></div>'
- +'<iframe class="gameframe" id="gameframe" title="'+esc(g.name)+'" src="'+esc(g.url)+'" allow="autoplay; fullscreen; gamepad" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'
- +'<p class="sub">Jogando dentro do CoinTV. Se a tela ficar branca, toque em Abrir fora.</p></div>';}
+ +(g.external
+   ?'<p class="sub" style="font-size:19px;line-height:1.55">Coleção de jogos arcade open source grátis que rodam no navegador. Este site não permite abrir dentro do CoinTV, então toque no botão abaixo para jogar. Na TV: setas até o botão e OK.</p><p><a class="gamebtn" id="gameoutbig" href="'+esc(g.url)+'" target="_blank" rel="noopener" style="display:inline-block;font-size:22px;padding:16px 28px">🕹️ Abrir Arcade Livre fora</a></p>'
+   :'<iframe class="gameframe" id="gameframe" title="'+esc(g.name)+'" src="'+esc(g.url)+'" allow="autoplay; fullscreen; gamepad" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'
+   +'<p class="sub">Jogando dentro do CoinTV. Se a tela ficar branca, toque em Abrir fora.</p>')
+ +'</div>';}
  return '<div class="page"><h3 class="sec">🎮 Jogos</h3><p class="sub">Toque num jogo para jogar dentro do CoinTV. Jogos grátis open source, sem ROM.</p></div>'+player+'<div class="grid">'+GAMES.map(gameCard).join('')+'</div>';}
 function openGame(i){currentGame=i;view='jogos';cat='';render();
  var n=document.querySelectorAll('.nav'),j;for(j=0;j<n.length;j++)n[j].className='nav'+(n[j].getAttribute('data-v')==='jogos'?' on':'');
- $('st').textContent='🎮 '+GAMES[i].name+' — jogando dentro do CoinTV';
- setTimeout(function(){var w=$('gamewrap');if(w)try{w.scrollIntoView({block:'start'});}catch(e){}},60);}
+ $('st').textContent='🎮 '+GAMES[i].name+(GAMES[i].external?' — toque em Abrir fora para jogar':' — jogando dentro do CoinTV');
+ setTimeout(function(){var w=$('gamewrap');if(w)try{w.scrollIntoView({block:'start'});}catch(e){}var b=$('gameoutbig');if(b)try{b.focus({preventScroll:true});}catch(e){}},60);}
 function render(){
  var __fk=tvFocusKey(document.activeElement);
  var titles={home:'Home',canais:'Canais TV',pluto:'Pluto TV',samsung:'Samsung TV',filmes:'Filmes',series:'Séries',desenhos:'Desenhos',antigo:'Conteúdo Antigo',jogos:'Jogos',fav:'Favorites',settings:'Settings',login:'Login'};
@@ -1053,7 +1057,7 @@ if($('pprev'))$('pprev').onclick=function(){switchChannel(-1);};
 if($('pnext'))$('pnext').onclick=function(){switchChannel(1);};
 if($('pfull'))$('pfull').onclick=function(){var yt=$('ytframe');var v=(yt&&yt.style.display!=='none'&&yt.getAttribute('src'))?yt:$('v');try{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();}catch(e){}};
 items=PINNED.concat(COMEDY);render();$('st').textContent='Carregando canais, filmes e séries...';
-loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v29.12-fix24-comedia';});
+loadPublic(function(n){$('st').textContent=n+' itens carregados · CoinTV v30.12-fix25-arcade-livre';});
 document.getElementById('qbtn').onclick=function(){document.getElementById('q').focus();};
 if(window.__tvMode){var tvBoot=function(){var n=document.querySelector('.side .nav.on')||document.querySelector('.side .nav');if(n&&(!document.activeElement||document.activeElement===document.body))tvFocusEl(n,true);};setTimeout(tvBoot,50);setTimeout(tvBoot,400);setTimeout(tvBoot,1200);document.addEventListener('click',function(){tvOn();},true);}
 </script></body></html>
